@@ -40,18 +40,26 @@ main{max-width:720px;margin:auto;padding:6px 16px 40px}
 .tile .bub{width:62px;height:62px;border-radius:50%;background:rgba(246,243,232,.16);display:grid;place-items:center}
 .tile .ic{width:32px;height:32px;color:#f1d58a}
 .tile span{font-family:var(--ar);font-size:23px}
-.off{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:16px;border:1px dashed var(--accent);background:var(--card);text-align:right}
+.off{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 16px;border-radius:16px;border:1px dashed var(--accent);background:var(--card);text-align:right;text-decoration:none;color:var(--ink)}
 .off b{display:block;font-size:15px}.off small{color:var(--mute)}
+.apk-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(169,127,42,.15),var(--card));text-align:right;text-decoration:none;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.apk-card b{display:block;font-family:var(--ar);font-size:21px;color:var(--accent)}
+.apk-card small{color:var(--mute);font-size:13px}
+.apk-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
 .rem-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:12px 0;padding:14px 16px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(169,127,42,.14),var(--card));text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .rem-banner b{display:block;font-family:var(--ar);font-size:20px;color:var(--accent)}
 .rem-banner small{color:var(--mute);font-size:13px}
 .rem-banner .go-btn{padding:8px 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
-.rem-box{margin-top:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.rem-box{margin-top:14px;padding:14px 16px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(169,127,42,.12),var(--card));box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .rem-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.rem-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rem-head b{font-family:var(--ar);font-size:20px;color:var(--accent);display:block}
+.rem-head small{display:block;color:var(--mute);font-size:13px}
+.rem-pill{padding:7px 15px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
+.rem-pill[aria-pressed=true]{background:var(--teal);color:var(--cr)}
+.rem-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(169,127,42,.25)}
 .rem-times label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
-.rem-times input[type=time]{border-radius:10px;padding:8px 10px;margin:0;font-size:14px}
-.rem-note{grid-column:1/-1;font-size:12px;color:var(--accent);display:flex;align-items:center;gap:6px}
+.rem-times input[type=time]{border-radius:12px;padding:8px 12px;margin:0;font-size:14px;border:1px solid rgba(169,127,42,.35)}
+.rem-note{grid-column:1/-1;font-size:12px;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:6px}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:10px 0;border:0;border-radius:16px;background:var(--teal);color:var(--cr);text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .row .rb{width:40px;height:40px;border-radius:12px;background:rgba(246,243,232,.16);display:grid;place-items:center;flex:none;color:#f1d58a}
 .row .nm{flex:1;font-family:var(--ar);font-size:22px;line-height:1.4}
@@ -121,6 +129,7 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 <script>
 /* ---------- Config ---------- */
 const API='https://api.alquran.cloud/v1', DH='https://api.islamic.app/v1/dhikr', BSM='بِسْمِ';
+const APK_URL='https://github.com/SamiraWannassi/Nour-Almoslem-/releases/latest/download/Noor.apk';
 const TAF_EDITIONS={
   ar:{id:'ar.muyassar',label:'عربي (الميسر)',dir:'ar'},
   fr:{id:'fr.hamidullah',label:'Français',dir:'ltr'},
@@ -306,8 +315,8 @@ function renderHome(){
   <div class="grid">${TILES.map(([k,l,i])=>`<button class="tile" data-k="${k}"><span class="bub">${ic(i)}</span><span>${l}</span></button>`).join('')}</div>
   <div class="rem-box">
     <div class="rem-head">
-      <div style="display:flex;align-items:center;gap:10px">${ic('bell')}<div><b>التذكير اليومي والجمعة</b><small style="display:block;color:var(--mute)">أذكار الصباح والمساء وسورة الكهف</small></div></div>
-      <button class="chip" id="remToggle" aria-pressed="${cfg.enabled}">${cfg.enabled?'مفعّل ✓':'تفعيل'}</button>
+      <div style="display:flex;align-items:center;gap:10px">${ic('bell')}<div><b>التذكير اليومي والجمعة</b><small>أذكار الصباح والمساء وسورة الكهف</small></div></div>
+      <button class="rem-pill" id="remToggle" aria-pressed="${cfg.enabled}">${cfg.enabled?'مفعّل ✓':'تفعيل'}</button>
     </div>
     <div class="rem-times">
       <label>أذكار الصباح<input type="time" id="tMorn" value="${cfg.morning}"></label>
@@ -315,7 +324,11 @@ function renderHome(){
       <div class="rem-note">✦ تذكير سورة الكهف تلقائي كل يوم جمعة</div>
     </div>
   </div>
-  <button class="off" id="dl">${ic('down')}<div><b>تحميل كل المحتوى</b><small id="pg">للاستعمال بدون إنترنت</small></div></button>`;
+  <a class="apk-card" href="${APK_URL}" download="Noor.apk">
+    <div><b>تحميل التطبيق (APK)</b><small>تثبيت مباشر على أندرويد بدون متجر</small></div>
+    <span class="apk-btn">${ic('down')} تحميل APK</span>
+  </a>
+  <button class="off" id="dl">${ic('down')}<div><b>تحميل كل المحتوى للقراءة بلا إنترنت</b><small id="pg">حفظ القرآن والأذكار في الجهاز</small></div></button>`;
 
   if($('#goKahf')) $('#goKahf').onclick=async()=>{
     try{const list=await getSurahs(); openSurah(18,list);}catch{nav('quran');}
