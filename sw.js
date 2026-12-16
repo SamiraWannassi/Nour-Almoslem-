@@ -1,38 +1,37 @@
-const CACHE_NAME = "noor-pwa-v1";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./manifest.json"
-];
+const VERSION = 'noor-v1';
+const SHELL = ['./', './index.html'];
+const REMOTE = ['api.alquran.cloud', 'raw.githubusercontent.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
-// Installation : sauvegarde des fichiers en cache
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
 
-// Activation : nettoyage des anciens caches
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-// Fetch : lecture depuis le cache si hors-ligne
-self.addEventListener("fetch", (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return (
-        cached ||
-        fetch(event.request).catch(() => caches.match("./index.html"))
-      );
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const sameOrigin = url.origin === self.location.origin;
+  if (!sameOrigin && !REMOTE.includes(url.hostname)) return;
+
+  // cache awwel, w nbaddlou fl-background ki ykoun network
+  e.respondWith(
+    caches.open(VERSION).then(async cache => {
+      const hit = await cache.match(req, { ignoreSearch: sameOrigin });
+      const net = fetch(req).then(res => {
+        if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+        return res;
+      }).catch(() => null);
+      if (hit) { e.waitUntil(net); return hit; }
+      const res = await net;
+      return res || (req.mode === 'navigate' ? cache.match('./index.html') : Response.error());
     })
   );
 });
