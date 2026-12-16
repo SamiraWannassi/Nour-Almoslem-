@@ -129,7 +129,7 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 <script>
 /* ---------- Config ---------- */
 const API='https://api.alquran.cloud/v1', DH='https://api.islamic.app/v1/dhikr', BSM='بِسْمِ';
-const APK_URL='https://github.com/SamiraWannassi/Nour-Almoslem-/releases/latest/download/Noor.apk';
+const APK_URL='https://github.com/SamiraWannassi/Nour-Almoslem-/releases';
 const TAF_EDITIONS={
   ar:{id:'ar.muyassar',label:'عربي (الميسر)',dir:'ar'},
   fr:{id:'fr.hamidullah',label:'Français',dir:'ltr'},
@@ -324,8 +324,8 @@ function renderHome(){
       <div class="rem-note">✦ تذكير سورة الكهف تلقائي كل يوم جمعة</div>
     </div>
   </div>
-  <a class="apk-card" href="${APK_URL}" download="Noor.apk">
-    <div><b>تحميل التطبيق (APK)</b><small>تثبيت مباشر على أندرويد بدون متجر</small></div>
+  <a class="apk-card" href="${APK_URL}" target="_blank" rel="noopener noreferrer">
+    <div><b>تحميل التطبيق (APK)</b><small>فتح صفحة التحميل وتثبيته على أندرويد</small></div>
     <span class="apk-btn">${ic('down')} تحميل APK</span>
   </a>
   <button class="off" id="dl">${ic('down')}<div><b>تحميل كل المحتوى للقراءة بلا إنترنت</b><small id="pg">حفظ القرآن والأذكار في الجهاز</small></div></button>`;
