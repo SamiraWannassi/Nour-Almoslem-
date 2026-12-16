@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نور — القرآن والأذكار والسبحة</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-light: #ccfbf1;
+      --accent: #d97706;
+      --border: #e2e8f0;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+      --quran-size: 1.55rem;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-soft: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #14b8a6;
+      --primary-dark: #0d9488;
+      --primary-light: rgba(20, 184, 166, 0.16);
+      --accent: #fbbf24;
+      --border: #1e293b;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.25s ease, color 0.25s ease;
+      padding-bottom: 40px;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: 'Amiri', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .icon-btn {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 8px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Quran Section */
+    .quran-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .surah-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .surah-header {
+      text-align: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .surah-header h2 {
+      margin: 0 0 6px;
+      font-family: 'Amiri', serif;
+      font-size: 1.7rem;
+      color: var(--primary);
+    }
+
+    .bismillah {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+
+    .quran-text {
+      font-family: 'Amiri', serif;
+      font-size: var(--quran-size);
+      line-height: 2.2;
+      text-align: justify;
+    }
+
+    .ayah-num {
+      display: inline-block;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.85rem;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin: 0 4px;
+      vertical-align: middle;
+    }
+
+    /* Adhkar Section */
+    .adhkar-cats {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .dhikr-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .dhikr-body {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      line-height: 1.95;
+      margin-bottom: 14px;
+    }
+
+    .dhikr-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .dhikr-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .count-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 110px;
+      transition: 0.15s;
+    }
+
+    .count-btn.done {
+      background: #16a34a;
+    }
+
+    /* Tasbih Section */
+    .tasbih-center {
+      text-align: center;
+      padding: 16px 10px;
+    }
+
+    .dhikr-select {
+      width: 100%;
+      max-width: 340px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .tasbih-ring {
+      width: 190px;
+      height: 190px;
+      margin: 10px auto 22px;
+      border-radius: 50%;
+      border: 6px solid var(--primary-light);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease;
+    }
+
+    .tasbih-ring:active {
+      transform: scale(0.96);
+    }
+
+    .tasbih-number {
+      font-size: 3.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .tasbih-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .tasbih-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .primary-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 24px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-badge">نور</div>
+        <div>
+          <h1>تطبيق نور</h1>
+          <p>القرآن الكريم • الأذكار • السبحة</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="themeToggle" type="button">الوضع الليلي</button>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav class="nav-tabs" aria-label="الأقسام الرئيسية">
+      <button class="nav-btn active" data-tab="quran" type="button">القرآن الكريم</button>
+      <button class="nav-btn" data-tab="adhkar" type="button">الأذكار</button>
+      <button class="nav-btn" data-tab="tasbih" type="button">السبحة</button>
+    </nav>
+
+    <!-- SECTION 1: QURAN -->
+    <main>
+      <section class="section active" id="sec-quran">
+        <div class="card">
+          <div class="quran-controls">
+            <div class="surah-pills" id="surahPills"></div>
+            <div class="font-controls">
+              <button class="icon-btn" id="fontDec" type="button" title="تصغير الخط">A-</button>
+              <button class="icon-btn" id="fontInc" type="button" title="تكبير الخط">A+</button>
+            </div>
+          </div>
+          <div class="surah-header">
+            <h2 id="surahTitle">سورة الفاتحة</h2>
+            <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          </div>
+          <div class="quran-text" id="surahContent"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: ADHKAR -->
+      <section class="section" id="sec-adhkar">
+        <div class="adhkar-cats" id="adhkarCats">
+          <button class="pill active" data-cat="sabah" type="button">أذكار الصباح</button>
+          <button class="pill" data-cat="masaa" type="button">أذكار المساء</button>
+          <button class="pill" data-cat="nawm" type="button">أذكار النوم</button>
+        </div>
+        <div id="adhkarList"></div>
+      </section>
+
+      <!-- SECTION 3: TASBIH -->
+      <section class="section" id="sec-tasbih">
+        <div class="card tasbih-center">
+          <select class="dhikr-select" id="tasbihSelect" aria-label="اختر الذكر">
+            <option value="سبحان الله">سُبْحَانَ اللَّهِ</option>
+            <option value="الحمد لله">الْحَمْدُ لِلَّهِ</option>
+            <option value="الله أكبر">اللَّهُ أَكْبَرُ</option>
+            <option value="أستغفر الله">أَسْتَغْفِرُ اللَّهَ</option>
+            <option value="لا إله إلا الله">لَا إِلَٰهَ إِلَّا اللَّهُ</option>
+          </select>
+
+          <div class="tasbih-ring" id="tasbihCircle" role="button" tabindex="0">
+            <div class="tasbih-number" id="tasbihCount">0</div>
+            <div class="tasbih-hint">اضغط هنا للتسبيح</div>
+          </div>
+
+          <div class="tasbih-actions">
+            <button class="primary-btn" id="tasbihPlus" type="button">تسبيح (+1)</button>
+            <button class="icon-btn" id="tasbihReset" type="button">تصفير</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // --- DATA ---
+    const SURAHS = [
+      {
+        id: "fatiha",
+        name: "سورة الفاتحة",
+        ayahs: [
+          "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+          "الرَّحْمَٰنِ الرَّحِيمِ",
+          "مَالِكِ يَوْمِ الدِّينِ",
+          "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+          "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+          "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ"
+        ]
+      },
+      {
+        id: "ikhlas",
+        name: "سورة الإخلاص",
+        ayahs: [
+          "قُلْ هُوَ اللَّهُ أَحَدٌ",
+          "اللَّهُ الصَّمَدُ",
+          "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+          "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ"
+        ]
+      },
+      {
+        id: "falaq",
+        name: "سورة الفلق",
+        ayahs: [
+          "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ",
+          "مِن شَرِّ مَا خَلَقَ",
+          "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+          "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ",
+          "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"
+        ]
+      },
+      {
+        id: "nas",
+        name: "سورة الناس",
+        ayahs: [
+          "قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
+          "مَلِكِ النَّاسِ",
+          "إِلَٰهِ النَّاسِ",
+          "مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ",
+          "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ",
+          "مِنَ الْجِنَّةِ وَالنَّاسِ"
+        ]
+      }
+    ];
+
+    const ADHKAR = {
+      sabah: [
+        { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.", target: 1, note: "مرة واحدة صباحاً" },
+        { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ.", target: 1, note: "مرة واحدة" },
+        { text: "رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا.", target: 3, note: "ثلاث مرات" },
+        { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.", target: 100, note: "مائة مرة" }
+      ],
+      masaa: [
+        { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ.", target: 1, note: "مرة واحدة مساءً" },
+        { text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ.", target: 1, note: "مرة واحدة" },
+        { text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", target: 3, note: "ثلاث مرات" },
+        { text: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ.", target: 100, note: "مائة مرة في اليوم" }
+      ],
+      nawm: [
+        { text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", target: 1, note: "عند النوم" },
+        { text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", target: 3, note: "ثلاث مرات" },
+        { text: "سُبْحَانَ اللَّهِ (33)، الْحَمْدُ لِلَّهِ (33)، اللَّهُ أَكْبَرُ (34).", target: 1, note: "تسبيح النوم" }
+      ]
+    };
+
+    // --- THEME ---
+    const themeToggle = document.getElementById("themeToggle");
+    if (localStorage.getItem("noor_theme") === "dark") {
+      document.body.classList.add("dark");
+      themeToggle.textContent = "الوضع النهاري";
+    }
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const dark = document.body.classList.contains("dark");
+      localStorage.setItem("noor_theme", dark ? "dark" : "light");
+      themeToggle.textContent = dark ? "الوضع النهاري" : "الوضع الليلي";
+    });
+
+    // --- TABS ---
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("sec-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // --- QURAN ---
+    const surahPills = document.getElementById("surahPills");
+    const surahTitle = document.getElementById("surahTitle");
+    const surahContent = document.getElementById("surahContent");
+    let quranSize = 1.55;
+
+    function renderSurah(index) {
+      const s = SURAHS[index];
+      surahTitle.textContent = s.name;
+      surahContent.innerHTML = s.ayahs
+        .map((a, i) => `${a} <span class="ayah-num">${i + 1}</span>`)
+        .join(" ");
+      document.querySelectorAll("#surahPills .pill").forEach((p, idx) => {
+        p.classList.toggle("active", idx === index);
+      });
+    }
+
+    SURAHS.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill" + (idx === 0 ? " active" : "");
+      btn.textContent = s.name;
+      btn.addEventListener("click", () => renderSurah(idx));
+      surahPills.appendChild(btn);
+    });
+
+    document.getElementById("fontInc").addEventListener("click", () => {
+      quranSize = Math.min(2.3, quranSize + 0.15);
+      document.documentElement.style.setProperty("--quran-size", quranSize + "rem");
+    });
+
+    document.getElementById("fontDec").addEventListener("click", () => {
+      quranSize = Math.max(1.2, quranSize - 0.15);
+      document.documentElement.style.setProperty("--quran-size", quranSize + "rem");
+    });
+
+    renderSurah(0);
+
+    // --- ADHKAR ---
+    const adhkarList = document.getElementById("adhkarList");
+    function renderAdhkar(cat) {
+      adhkarList.innerHTML = "";
+      ADHKAR[cat].forEach(item => {
+        let current = 0;
+        const card = document.createElement("div");
+        card.className = "dhikr-card";
+        card.innerHTML = `
+          <div class="dhikr-body">${item.text}</div>
+          <div class="dhikr-footer">
+            <span class="dhikr-note">${item.note}</span>
+            <button type="button" class="count-btn">0 / ${item.target}</button>
+          </div>
+        `;
+        const btn = card.querySelector(".count-btn");
+        btn.addEventListener("click", () => {
+          if (current < item.target) {
+            current++;
+            btn.textContent = `${current} / ${item.target}`;
+            if (current === item.target) btn.classList.add("done");
+          }
+        });
+        adhkarList.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll("#adhkarCats .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#adhkarCats .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderAdhkar(btn.dataset.cat);
+      });
+    });
+
+    renderAdhkar("sabah");
+
+    // --- TASBIH ---
+    const tasbihSelect = document.getElementById("tasbihSelect");
+    const tasbihCount = document.getElementById("tasbihCount");
+
+    function getKey() {
+      return "noor_tasbih_" + tasbihSelect.value;
+    }
+
+    function updateTasbih() {
+      tasbihCount.textContent = Number(localStorage.getItem(getKey()) || 0);
+    }
+
+    function incrementTasbih() {
+      const next = Number(localStorage.getItem(getKey()) || 0) + 1;
+      localStorage.setItem(getKey(), next);
+      tasbihCount.textContent = next;
+    }
+
+    document.getElementById("tasbihPlus").addEventListener("click", incrementTasbih);
+    document.getElementById("tasbihCircle").addEventListener("click", incrementTasbih);
+    document.getElementById("tasbihReset").addEventListener("click", () => {
+      localStorage.setItem(getKey(), 0);
+      updateTasbih();
+    });
+    tasbihSelect.addEventListener("change", updateTasbih);
+
+    updateTasbih();
+  </script>
+</body>
+</html>
