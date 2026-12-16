@@ -1,4 +1,4 @@
-const VERSION = 'noor-v2';
+const VERSION = 'noor-v3';
 const SHELL = ['./', './index.html'];
 const REMOTE = ['api.alquran.cloud', 'api.islamic.app', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
