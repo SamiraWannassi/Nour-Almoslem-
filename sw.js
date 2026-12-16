@@ -1,6 +1,6 @@
-const VERSION = 'noor-v1';
+const VERSION = 'noor-v2';
 const SHELL = ['./', './index.html'];
-const REMOTE = ['api.alquran.cloud', 'raw.githubusercontent.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const REMOTE = ['api.alquran.cloud', 'api.islamic.app', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -21,7 +21,6 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && !REMOTE.includes(url.hostname)) return;
 
-  // cache awwel, w nbaddlou fl-background ki ykoun network
   e.respondWith(
     caches.open(VERSION).then(async cache => {
       const hit = await cache.match(req, { ignoreSearch: sameOrigin });
