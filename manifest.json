@@ -23,5 +23,6 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ]
+  ],
+  "id": "io.github.samirawannassi.nour"
 }
