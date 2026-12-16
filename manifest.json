@@ -1,0 +1,12 @@
+{
+  "name": "نور - Noor PWA",
+  "short_name": "Noor",
+  "description": "القرآن الكريم، الأذكار والسبحة الإلكترونية",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0d9488",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": []
+}
