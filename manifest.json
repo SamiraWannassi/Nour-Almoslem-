@@ -1,13 +1,13 @@
 {
   "name": "نور - Noor PWA",
   "short_name": "Noor",
-  "description": "القرآن الكريم، الأذكار والسبحة الإلكترونية",
+  "description": "القرآن الكريم، التفسير المختصر، الأذكار والسبحة الإلكترونية",
   "start_url": "/Nour-Almoslem-/",
   "scope": "/Nour-Almoslem-/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#b0c5bc",
-  "theme_color": "#679775",
+  "background_color": "#f2ede1",
+  "theme_color": "#55775f",
   "lang": "ar",
   "dir": "rtl",
   "icons": [
@@ -23,6 +23,5 @@
       "type": "image/png",
       "purpose": "any"
     }
-  ],
-  "id": "io.github.samirawannassi.nour"
+  ]
 }
