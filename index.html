@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1f6577">
+<meta name="theme-color" content="#2b7a8f">
 <title>نور</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#1f6577;--teal2:#17505f;--accent:#1f6577;--bg:#f6f3e8;--card:#fffdf6;--ink:#17343d;--mute:#5f7b84;--line:#d3dcd6;--gold:#b8892b;--ok:#2f7d5b;--cr:#f6f3e8;
+:root{--teal:#2b7a8f;--teal2:#226879;--accent:#2b7a8f;--bg:#fbf9f1;--card:#fffefa;--ink:#17343d;--mute:#5f7b84;--line:#dbe4de;--gold:#b8892b;--ok:#2f7d5b;--cr:#fbf8ee;
 --ar:'Amiri','Traditional Arabic','Noto Naskh Arabic',serif;--ui:'Readex Pro',system-ui,sans-serif;--fs:26px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--teal:#1b5866;--teal2:#134552;--accent:#7fc4d4;--bg:#0c2229;--card:#13353f;--ink:#e8f1ef;--mute:#93adb5;--line:#23505c;--gold:#e0b050;--ok:#5fc796}}
-:root[data-theme=dark]{--teal:#1b5866;--teal2:#134552;--accent:#7fc4d4;--bg:#0c2229;--card:#13353f;--ink:#e8f1ef;--mute:#93adb5;--line:#23505c;--gold:#e0b050;--ok:#5fc796}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--teal:#24697a;--teal2:#1c5767;--accent:#7fc4d4;--bg:#10303a;--card:#17414d;--ink:#e8f1ef;--mute:#9bb4bb;--line:#2a5b68;--gold:#e0b050;--ok:#5fc796}}
+:root[data-theme=dark]{--teal:#24697a;--teal2:#1c5767;--accent:#7fc4d4;--bg:#10303a;--card:#17414d;--ink:#e8f1ef;--mute:#9bb4bb;--line:#2a5b68;--gold:#e0b050;--ok:#5fc796}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{background-color:var(--bg);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23777' stroke-opacity='.07' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%23777' stroke-opacity='.07' stroke-width='2'/%3E%3C/svg%3E");
@@ -26,7 +26,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hb[hidden]{display:block;visibility:hidden}
 .scal{height:12px;background:radial-gradient(circle at 10px -1px,var(--teal) 9.5px,transparent 10px) 0 0/20px 12px repeat-x}
 main{max-width:720px;margin:auto;padding:6px 16px 110px}
-.hero{text-align:center;padding:26px 16px 22px;border-radius:26px;background:radial-gradient(circle at 50% 0,#33879c,var(--teal) 70%);color:var(--cr);margin:14px 0 18px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.hero{text-align:center;padding:26px 16px 22px;border-radius:26px;background:radial-gradient(circle at 50% 0,#52a8bc,var(--teal) 70%);color:var(--cr);margin:14px 0 18px;box-shadow:0 6px 0 rgba(0,0,0,.1)}
 .hero h2{font-family:var(--ar);font-size:60px;line-height:1.1;margin:0}
 .hero p{font-family:var(--ar);font-size:21px;margin:8px 0 0;opacity:.9}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -286,4 +286,107 @@ async function buildItems(parts){
     }else{
       const ays=await getAyahs(p.s), sn=(surahs.find(x=>x.n===p.s)||{}).name||'';
       const sl=ays.slice(p.f-1,p.t);
-      if(p.f===1&&p.s!==1&&p.s!==9&&sl[0]&&sl[0].startsWith(BSM))
+      if(p.f===1&&p.s!==1&&p.s!==9&&sl[0]&&sl[0].startsWith(BSM)) sl[0]=sl[0].split(' ').slice(4).join(' ');
+      items.push({text:sl.map((a,i)=>`${a} ﴿${nd(p.f+i)}﴾`).join(' '),count:p.c||1,sec:`${sn} (${nd(p.f)}${p.t>p.f?'–'+nd(p.t):''})`});
+    }
+  }
+  return items;
+}
+async function reader(def,back){
+  head(def.name,back); loading();
+  let items; try{items=await buildItems(def.parts);}catch{return fail(()=>reader(def,back));}
+  const key='cnt:'+def.id, multi=new Set(items.map(i=>i.sec)).size>1;
+  const draw=()=>{
+    const counts=store.get(key)||{};
+    const done=items.filter((it,i)=>(counts[i]||0)>=it.count).length;
+    let last='';
+    app.innerHTML=`<div class="bar"><span class="prog grow">${nd(done)} من ${nd(items.length)} مكتمل</span>
+    <button class="icon" id="fm" aria-label="تصغير الخط">أ−</button><button class="icon" id="fp" aria-label="تكبير الخط">أ+</button>
+    <button class="icon" id="rs" aria-label="إعادة الكل">${ic('reset')}</button></div>`+
+    items.map((it,i)=>{
+      const c=counts[i]||0, d=c>=it.count;
+      const sec=(multi&&it.sec!==last)?`<h2 class="sec">${esc(it.sec)}</h2>`:''; last=it.sec;
+      const label=it.count===1?(d?ic('check')+' تمّ':'تمّت القراءة'):(d?ic('check')+' تمّ':nd(c)+' / '+nd(it.count));
+      return `${sec}<div class="dh ${d?'done':''}"><p>${esc(it.text)}</p><div class="pb"><i style="width:${Math.min(100,c/it.count*100)}%"></i></div><button class="ct" data-i="${i}">${label}</button></div>`;
+    }).join('');
+    $('#fm').onclick=()=>fsStep(-2); $('#fp').onclick=()=>fsStep(2);
+    $('#rs').onclick=()=>{store.set(key,{});draw();};
+    document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i; counts[i]=Math.min(items[i].count,(counts[i]||0)+1);
+      store.set(key,counts);
+      if(counts[i]>=items[i].count&&navigator.vibrate) navigator.vibrate(60);
+      const y=scrollY; draw(); scrollTo(0,y);
+    });
+  };
+  draw();
+}
+
+/* ---------- القرآن ---------- */
+async function renderQuran(){
+  head('القرآن الكريم',()=>nav('home')); loading();
+  let list; try{list=await getSurahs();}catch{return fail(renderQuran);}
+  app.innerHTML='<input id="q" placeholder="ابحث عن سورة (اسم أو رقم)" aria-label="بحث"><div id="ls"></div>';
+  const draw=()=>{
+    const q=$('#q').value.trim();
+    $('#ls').innerHTML=list.filter(s=>!q||s.name.includes(q)||String(s.n)===q).map(s=>
+      rowHtml(s.t==='Meccan'?'kaaba':'dome',s.name,`${nd(s.c)} آية`,`data-n="${s.n}"`)).join('');
+    document.querySelectorAll('#ls .row').forEach(r=>r.onclick=()=>openSurah(+r.dataset.n,list));
+  };
+  $('#q').oninput=draw; draw();
+}
+async function openSurah(n,list){
+  const s=list.find(x=>x.n===n); head(s.name,renderQuran); loading();
+  let ays; try{ays=await getAyahs(n);}catch{return fail(()=>openSurah(n,list));}
+  const body=ays.map((t,i)=>{
+    if(i===0&&n!==1&&n!==9&&t.startsWith(BSM)) t=t.split(' ').slice(4).join(' ');
+    return `${esc(t)}<span class="no">﴿${nd(i+1)}﴾</span>`;
+  }).join(' ');
+  app.innerHTML=`<div class="bar"><span class="prog grow">${nd(s.c)} آية · ${s.t==='Meccan'?'مكية':'مدنية'}</span>
+  <button class="icon" id="fm" aria-label="تصغير الخط">أ−</button><button class="icon" id="fp" aria-label="تكبير الخط">أ+</button></div>
+  ${n!==1&&n!==9?'<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}
+  <div class="ayah">${body}</div>`;
+  $('#fm').onclick=()=>fsStep(-2); $('#fp').onclick=()=>fsStep(2);
+}
+
+/* ---------- السبحة ---------- */
+function renderTasbih(){
+  head('السبحة',()=>nav('home'));
+  const st=Object.assign({target:33,cycle:0,cycles:0,total:0},store.get('tasbih')||{});
+  const C=2*Math.PI*108;
+  app.innerHTML=`<div class="tas">
+  <div class="tgt">${[33,100,1000].map(n=>`<button class="chip" data-t="${n}" aria-pressed="${st.target===n}">${nd(n)}</button>`).join('')}
+  <input id="cu" type="number" min="1" placeholder="عدد آخر" aria-label="هدف مخصص"></div>
+  <div class="ring"><svg viewBox="0 0 256 256"><circle class="tr" cx="128" cy="128" r="108"/><circle class="pg" id="pg" cx="128" cy="128" r="108" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+  <button class="big" id="go" aria-label="تسبيح"><b id="c"></b><span id="of"></span></button></div>
+  <div class="badge" id="bd" role="status">أتممت الدورة ✓</div>
+  <div class="stats"><div><b id="cy"></b><small>دورات</small></div><div><b id="tt"></b><small>الإجمالي</small></div></div>
+  <div class="tgt"><button class="icon" id="r1" style="padding:0 16px">دورة جديدة</button><button class="icon" id="r2" style="padding:0 16px">تصفير الكل</button></div></div>`;
+  const save=()=>store.set('tasbih',st);
+  const upd=()=>{
+    $('#c').textContent=nd(st.cycle); $('#of').textContent='من '+nd(st.target);
+    $('#cy').textContent=nd(st.cycles); $('#tt').textContent=nd(st.total);
+    $('#pg').style.strokeDashoffset=C*(1-Math.min(1,st.cycle/st.target));
+  };
+  $('#go').onclick=()=>{
+    st.cycle++; st.total++;
+    if(st.cycle>=st.target){
+      st.cycles++; st.cycle=0;
+      if(navigator.vibrate) navigator.vibrate([120,60,120]);
+      const b=$('#bd'); b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),2200);
+    }else if(navigator.vibrate) navigator.vibrate(15);
+    save(); upd();
+  };
+  const setT=n=>{if(n>0){st.target=n;st.cycle=0;save();renderTasbih();}};
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setT(+b.dataset.t));
+  $('#cu').onchange=e=>setT(parseInt(e.target.value));
+  $('#r1').onclick=()=>{st.cycle=0;save();upd();};
+  $('#r2').onclick=()=>{st.cycle=st.cycles=st.total=0;save();upd();};
+  upd();
+}
+
+/* ---------- Service Worker ---------- */
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+nav('home');
+</script>
+</body>
+</html>
