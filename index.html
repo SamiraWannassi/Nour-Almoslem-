@@ -44,6 +44,7 @@ input,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border
 .dh p{font-family:var(--ar);font-size:23px;line-height:2;margin:0 0 10px;white-space:pre-wrap}
 .dh .ct{width:100%;padding:12px;border-radius:10px;border:1px solid var(--acc);background:var(--accsoft)}
 .dh.done .ct{background:var(--ok);border-color:var(--ok);color:#fff}
+.sec{font-family:var(--ar);font-size:21px;color:var(--acc);margin:22px 0 4px}
 .prog{color:var(--mute);font-size:14px}
 .tas{text-align:center}
 .big{width:230px;height:230px;border-radius:50%;border:8px solid var(--acc);background:var(--card);margin:18px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;user-select:none}
@@ -70,18 +71,18 @@ input,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border
 <main id="app"></main>
 
 <script>
-/* ---------- Config: tbaddel l-URLs mn houni ken lazem ---------- */
+/* ---------- Config ---------- */
 const API = 'https://api.alquran.cloud/v1';
-const ADHKAR_URL = 'https://raw.githubusercontent.com/nawafalqari/azkar-api/main/azkar.json';
+const DH  = 'https://api.islamic.app/v1/dhikr';
 const BSM = 'بِسْمِ';
 
-/* ---------- Storage (localStorage m3a try/catch) ---------- */
+/* ---------- Storage ---------- */
 const store = {
   get(k){ try{ return JSON.parse(localStorage.getItem('noor:'+k)); }catch{ return null; } },
   set(k,v){ try{ localStorage.setItem('noor:'+k, JSON.stringify(v)); }catch{} }
 };
 async function load(key, url, pick){
-  const c = store.get(key); if(c) return c;          // cache awwel, ma3ach network
+  const c = store.get(key); if(c) return c;
   const r = await fetch(url); if(!r.ok) throw new Error(r.status);
   const d = pick(await r.json()); store.set(key, d); return d;
 }
@@ -89,6 +90,7 @@ const $ = (s,el=document)=>el.querySelector(s);
 const app = $('#app');
 const esc = s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const nd = n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const plain = s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').toLowerCase();
 function fail(retry){
   app.innerHTML = '<div class="status">ما تحمّلتش البيانات. اتأكد من الإنترنت (لازم مرة أولى) وعاود.<br><button id="rt">إعادة المحاولة</button></div>';
   $('#rt').onclick = retry;
@@ -146,56 +148,100 @@ async function openSurah(n, list){
   scrollTo(0,0);
 }
 
-/* ---------- الأذكار ---------- */
-function normalizeAdhkar(raw){
-  const out = [];
-  const item = o=>{
-    const text = o.content ?? o.text ?? o.zekr ?? '';
-    const count = parseInt(o.count ?? o.repeat ?? 1) || 1;
-    return String(text).trim() ? {text:String(text).trim(), count} : null;
-  };
-  if(Array.isArray(raw)){
-    raw.forEach(c=>{
-      if(Array.isArray(c.array)) out.push({name:c.category, items:c.array.map(item).filter(Boolean)});
-      else{ const it=item(c), cat=c.category||'أذكار'; if(!it) return;
-        let g=out.find(x=>x.name===cat); if(!g) out.push(g={name:cat,items:[]}); g.items.push(it); }
-    });
-  }else{
-    Object.entries(raw).forEach(([name,v])=>{
-      const items = [].concat(v).flat(Infinity).filter(o=>o&&typeof o==='object').map(item).filter(Boolean);
-      if(items.length) out.push({name,items});
-    });
-  }
-  return out.filter(g=>g.items.length);
+/* ---------- الأذكار (حصن المسلم: 132 تصنيف) ---------- */
+const GROUPS = [
+  {id:'sm', name:'الصباح والمساء', ch:[27]},
+  {id:'sl', name:'النوم', ch:[28,29,30,31]},
+  {id:'wk', name:'الاستيقاظ', ch:[1]},
+  {id:'pr', name:'بعد الصلاة', ch:[25]},
+  {id:'rm', name:'رمضان والصيام', ch:[67,68,73,74,75]},
+  {id:'sa', name:'أذكار الصلاة', ch:[15,16,17,18,19,20,21,22,23,24]},
+  {id:'cn', name:'الهم والكرب', ch:[34,35]},
+  {id:'sk', name:'المرض والموت', ch:[49,50,51,52,53,54,55,56,57,58,59,60]},
+  {id:'fd', name:'الطعام', ch:[69,70,71,72]},
+  {id:'tr', name:'السفر', ch:[95,96,97,98,99,100,101,102,103,104,105]},
+  {id:'hj', name:'الحج والعمرة', ch:[115,116,117,118,119,120,121]},
+  {id:'is', name:'الاستغفار والتسبيح', ch:[129,130,131]}
+];
+// l-3adad ykhrej men l-API ki ykoun mawjoud, sinon n-khammnouh men l-text (مثال: "ثلاثاً")
+function guessCount(t){
+  const s = plain(t);
+  const m = s.match(/[\(\[]\s*(ثلاثا|ثلاث\s*مرات|سبع\s*مرات|عشر\s*مرات|(?:مائه|مئه)\s*مره|اربع\s*مرات|مرتين)\s*[\)\]]/);
+  if(!m) return 1;
+  const w = m[1];
+  return w.startsWith('ثلاث')?3 : w.startsWith('سبع')?7 : w.startsWith('عشر')?10 : /مائه|مئه/.test(w)?100 : w.startsWith('اربع')?4 : 2;
 }
-const QUICK = [['صباح','أذكار الصباح'],['مساء','أذكار المساء'],['نوم','أذكار النوم'],['استيقاظ','الاستيقاظ'],['بعد الصلاة','بعد الصلاة']];
+const loadCh = n => load('dh'+n, `${DH}/${n}`, j=>j.data.duas.map(d=>{
+  const t = ((d.ar&&d.ar.text)||'').trim();
+  return t ? {text:t, count:d.repeatCount||guessCount(t)} : null;
+}).filter(Boolean));
+
 async function renderAdhkar(){
   app.innerHTML = '<div class="status">جاري التحميل…</div>';
   let cats;
-  try{ cats = await load('adhkar', ADHKAR_URL, normalizeAdhkar); }
+  try{ cats = await load('dhcats', DH, j=>j.data.categories.map(c=>({n:+c.number, ar:c.ar.replace(/\s+/g,' ').trim(), en:c.en, c:c.count}))); }
   catch{ return fail(renderAdhkar); }
-  if(!cats.length){ app.innerHTML='<div class="status">صيغة الملف غير معروفة. بدّل ADHKAR_URL.</div>'; return; }
-  const find = k=>cats.findIndex(c=>c.name.includes(k));
-  let cur = store.get('cat'); if(cur==null || !cats[cur]) cur = Math.max(0, find('الصباح'));
-  const draw = ()=>{
-    const cat = cats[cur], counts = store.get('cnt:'+cur) || {};
-    const done = cat.items.filter((it,i)=>(counts[i]||0)>=it.count).length;
-    app.innerHTML = `<div class="chips">${QUICK.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${find(k)===cur&&find(k)>=0}">${l}</button>`).join('')}</div>
-    <select id="sel" aria-label="التصنيف">${cats.map((c,i)=>`<option value="${i}" ${i===cur?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-    <div class="bar"><span class="prog grow">${nd(done)} من ${nd(cat.items.length)} مكتمل</span><button class="icon" id="rs">إعادة الكل</button></div>
-    <div>${cat.items.map((it,i)=>{ const c=counts[i]||0, d=c>=it.count;
-      return `<div class="dh ${d?'done':''}"><p>${esc(it.text)}</p><button class="ct" data-i="${i}" ${d?'aria-label="مكتمل"':''}>${d?'✓ تمّ':nd(c)+' / '+nd(it.count)}</button></div>`; }).join('')}</div>`;
-    document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const i=find(b.dataset.k); if(i>=0){cur=i;store.set('cat',cur);draw();} });
-    $('#sel').onchange = e=>{ cur=+e.target.value; store.set('cat',cur); draw(); };
-    $('#rs').onclick = ()=>{ store.set('cnt:'+cur,{}); draw(); };
-    document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{
-      const i=+b.dataset.i, it=cat.items[i]; counts[i]=Math.min(it.count,(counts[i]||0)+1);
-      store.set('cnt:'+cur, counts);
-      if(counts[i]>=it.count && navigator.vibrate) navigator.vibrate(60);
-      const y=scrollY; draw(); scrollTo(0,y);
-    });
+  let showAll = false;
+  const home = ()=>{
+    app.innerHTML = `<input id="s" placeholder="ابحث عن نوع ذكر أو دعاء…" aria-label="بحث">
+    <div class="chips">${GROUPS.map(g=>`<button class="chip" data-g="${g.id}">${g.name}</button>`).join('')}</div>
+    <div class="bar"><button class="icon" id="all">كل التصنيفات (${nd(cats.length)})</button><button class="icon" id="dl">تحميل الكل للاستعمال بدون إنترنت</button></div>
+    <div class="prog" id="pg"></div><div id="ls"></div>`;
+    document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>readGroup(GROUPS.find(g=>g.id===b.dataset.g)));
+    const draw = ()=>{
+      const q = plain($('#s').value.trim());
+      const res = q ? cats.filter(c=>plain(c.ar).includes(q)||c.en.toLowerCase().includes(q)) : (showAll ? cats : []);
+      $('#ls').innerHTML = res.length ? res.map(c=>`<button class="row" data-n="${c.n}"><span class="n">${nd(c.n)}</span><span class="nm">${esc(c.ar)}</span><span class="meta">${nd(c.c)}</span></button>`).join('')
+        : (q ? '<div class="status">ما لقيناش نتيجة.</div>' : '');
+      document.querySelectorAll('#ls .row').forEach(r=>r.onclick=()=>{
+        const c = cats.find(x=>x.n===+r.dataset.n); readGroup({id:'c'+c.n, name:c.ar, ch:[c.n]});
+      });
+    };
+    $('#s').oninput = draw;
+    $('#all').onclick = ()=>{ showAll=!showAll; draw(); };
+    $('#dl').onclick = async ()=>{
+      const todo = cats.map(c=>c.n).filter(n=>!store.get('dh'+n)), total = todo.length, pg = $('#pg');
+      if(!total){ pg.textContent = 'كل شيء محمّل ✓'; return; }
+      let done = 0, bad = 0;
+      const worker = async()=>{ while(todo.length){ const n=todo.shift(); try{ await loadCh(n); }catch{ bad++; } done++; pg.textContent = `جاري التحميل ${nd(done)} / ${nd(total)}`; } };
+      await Promise.all([worker(),worker(),worker()]);
+      pg.textContent = bad ? `تمّ، لكن ${nd(bad)} ما تحمّلوش. عاود.` : 'تمّ التحميل ✓ تخدم بلا إنترنت';
+    };
+    draw();
   };
-  draw();
+  async function readGroup(g){
+    app.innerHTML = '<div class="status">جاري التحميل…</div>';
+    const items = [];
+    try{
+      for(const n of g.ch){
+        const part = await loadCh(n), name = (cats.find(c=>c.n===n)||{}).ar || '';
+        part.forEach(x=>items.push({text:x.text, count:x.count, sec:name}));
+      }
+    }catch{ return fail(()=>readGroup(g)); }
+    const key = 'cnt:'+g.id;
+    const draw = ()=>{
+      const counts = store.get(key) || {};
+      const done = items.filter((it,i)=>(counts[i]||0)>=it.count).length;
+      let last = '';
+      app.innerHTML = `<div class="bar"><button class="icon" id="bk">رجوع</button><b class="grow" style="font-family:var(--ar);font-size:22px">${esc(g.name)}</b><button class="icon" id="rs">إعادة الكل</button></div>
+      <div class="prog">${nd(done)} من ${nd(items.length)} مكتمل</div>
+      ${items.map((it,i)=>{
+        const c = counts[i]||0, d = c>=it.count;
+        const head = (g.ch.length>1 && it.sec!==last) ? `<h2 class="sec">${esc(it.sec)}</h2>` : ''; last = it.sec;
+        return `${head}<div class="dh ${d?'done':''}"><p>${esc(it.text)}</p><button class="ct" data-i="${i}">${d?'✓ تمّ':nd(c)+' / '+nd(it.count)}</button></div>`;
+      }).join('')}`;
+      $('#bk').onclick = home;
+      $('#rs').onclick = ()=>{ store.set(key,{}); draw(); };
+      document.querySelectorAll('.ct').forEach(b=>b.onclick=()=>{
+        const i = +b.dataset.i; counts[i] = Math.min(items[i].count,(counts[i]||0)+1);
+        store.set(key, counts);
+        if(counts[i]>=items[i].count && navigator.vibrate) navigator.vibrate(60);
+        const y = scrollY; draw(); scrollTo(0,y);
+      });
+    };
+    draw(); scrollTo(0,0);
+  }
+  home();
 }
 
 /* ---------- السبحة ---------- */
