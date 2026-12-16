@@ -40,15 +40,25 @@ main{max-width:720px;margin:auto;padding:6px 16px 40px}
 .tile .bub{width:62px;height:62px;border-radius:50%;background:rgba(246,243,232,.16);display:grid;place-items:center}
 .tile .ic{width:32px;height:32px;color:#f1d58a}
 .tile span{font-family:var(--ar);font-size:23px}
-.off{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px 16px;border-radius:16px;border:1px dashed var(--accent);background:var(--card);text-align:right}
+.off{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:14px 16px;border-radius:16px;border:1px dashed var(--accent);background:var(--card);text-align:right}
 .off b{display:block;font-size:15px}.off small{color:var(--mute)}
+.rem-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:12px 0;padding:14px 16px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(169,127,42,.14),var(--card));text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.06)}
+.rem-banner b{display:block;font-family:var(--ar);font-size:20px;color:var(--accent)}
+.rem-banner small{color:var(--mute);font-size:13px}
+.rem-banner .go-btn{padding:8px 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
+.rem-box{margin-top:14px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+.rem-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rem-times{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.rem-times label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.rem-times input[type=time]{border-radius:10px;padding:8px 10px;margin:0;font-size:14px}
+.rem-note{grid-column:1/-1;font-size:12px;color:var(--accent);display:flex;align-items:center;gap:6px}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:10px 0;border:0;border-radius:16px;background:var(--teal);color:var(--cr);text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.1)}
 .row .rb{width:40px;height:40px;border-radius:12px;background:rgba(246,243,232,.16);display:grid;place-items:center;flex:none;color:#f1d58a}
 .row .nm{flex:1;font-family:var(--ar);font-size:22px;line-height:1.4}
 .row .meta{font-size:12px;opacity:.85;white-space:nowrap}
 .row .ch{opacity:.7;width:18px;height:18px}
 input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin:6px 0 4px}
-.bar{display:flex;gap:8px;align-items:center;margin:12px 0}
+.bar{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
 .bar .grow{flex:1}
 .prog{color:var(--mute);font-size:14px}
 .icon{min-width:42px;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
@@ -65,8 +75,19 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 .sec{font-family:var(--ar);font-size:22px;color:var(--accent);margin:24px 0 2px;display:flex;align-items:center;gap:8px}
 .sec::after{content:"";flex:1;height:1px;background:var(--line)}
 .ayah{font-family:var(--ar);font-size:var(--fs);line-height:2.4;text-align:justify;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.ayah .ay-span{cursor:pointer;border-radius:8px;padding:2px 4px;transition:background .15s}
+.ayah .ay-span:hover,.ayah .ay-span.active{background:rgba(169,127,42,.18)}
 .ayah .no{color:var(--gold);font-size:.62em;margin:0 3px}
 .bsm{font-family:var(--ar);font-size:30px;text-align:center;margin:14px 0;color:var(--accent)}
+.taf-hint{font-size:13px;color:var(--mute);text-align:center;margin-bottom:10px}
+.taf-card{background:var(--card);border:1px solid var(--gold);border-right:5px solid var(--gold);border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.taf-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.taf-tabs{display:flex;gap:6px}
+.taf-tabs button{padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:12px}
+.taf-tabs button[aria-pressed=true]{background:var(--teal);color:var(--cr);border-color:var(--teal);font-weight:600}
+.taf-body{font-size:16px;line-height:1.8;margin:0;color:var(--ink)}
+.taf-body.ar{font-family:var(--ar);font-size:21px;direction:rtl;text-align:right}
+.taf-body.ltr{direction:ltr;text-align:left;font-family:var(--ui);font-size:15px}
 .tas{text-align:center}
 .tgt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:10px 0}
 .chip{padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
@@ -100,6 +121,11 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 <script>
 /* ---------- Config ---------- */
 const API='https://api.alquran.cloud/v1', DH='https://api.islamic.app/v1/dhikr', BSM='بِسْمِ';
+const TAF_EDITIONS={
+  ar:{id:'ar.muyassar',label:'عربي (الميسر)',dir:'ar'},
+  fr:{id:'fr.hamidullah',label:'Français',dir:'ltr'},
+  en:{id:'en.sahih',label:'English',dir:'ltr'}
+};
 
 /* ---------- Icons ---------- */
 const IC={
@@ -122,7 +148,8 @@ const IC={
  theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
  reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
  down:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
- check:'<path d="M5 12l5 5 9-10"/>'
+ check:'<path d="M5 12l5 5 9-10"/>',
+ bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'
 };
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+Object.entries(IC).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')+'</svg>');
 const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -159,6 +186,7 @@ const fsStep=d=>{const v=Math.min(46,Math.max(18,(store.get('fs')||26)+d));store
 /* ---------- Data access ---------- */
 const getSurahs=()=>load('surahs',API+'/surah',j=>j.data.map(s=>({n:s.number,name:s.name,c:s.numberOfAyahs,t:s.revelationType})));
 const getAyahs=n=>load('surah'+n,`${API}/surah/${n}/quran-uthmani`,j=>j.data.ayahs.map(a=>a.text));
+const getTafsir=(n,lang)=>load(`taf_${lang}_${n}`,`${API}/surah/${n}/${TAF_EDITIONS[lang].id}`,j=>j.data.ayahs.map(a=>a.text));
 const getCats=()=>load('dhcats',DH,j=>j.data.categories.map(c=>({n:+c.number,ar:c.ar.replace(/\s+/g,' ').trim(),en:c.en,c:c.count})));
 function guessCount(t){
   const s=plain(t);
@@ -171,6 +199,38 @@ const loadCh=n=>load('dh'+n,`${DH}/${n}`,j=>j.data.duas.map(d=>{
   const t=((d.ar&&d.ar.text)||'').trim();
   return t?{text:t,count:d.repeatCount||guessCount(t)}:null;
 }).filter(Boolean));
+
+/* ---------- Reminders (Adhkar Sabeh/Masa + Friday Kahf) ---------- */
+function getRemCfg(){
+  return Object.assign({enabled:false,morning:'06:30',evening:'17:30',kahf:true},store.get('rem')||{});
+}
+function notifyUser(title,body,tag){
+  if('Notification' in window && Notification.permission==='granted'){
+    try{new Notification(title,{body,tag,icon:'icon-192.png'});}catch{}
+  }
+}
+function checkReminders(){
+  const cfg=getRemCfg();
+  const now=new Date();
+  const today=now.toISOString().slice(0,10);
+  const hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  const sent=store.get('rem_sent')||{};
+  if(cfg.enabled){
+    if(hhmm>=cfg.morning && hhmm<'12:00' && sent.m!==today){
+      sent.m=today; store.set('rem_sent',sent);
+      notifyUser('أذكار الصباح - نور','حان وقت أذكار الصباح، حصّن يومك بذكر الله','noor-morning');
+    }
+    if(hhmm>=cfg.evening && sent.e!==today){
+      sent.e=today; store.set('rem_sent',sent);
+      notifyUser('أذكار المساء - نور','حان وقت أذكار المساء، طمئن قلبك بذكر الله','noor-evening');
+    }
+    if(now.getDay()===5 && cfg.kahf && hhmm>='08:00' && sent.k!==today){
+      sent.k=today; store.set('rem_sent',sent);
+      notifyUser('جمعة مباركة - سورة الكهف','لا تنسَ قراءة سورة الكهف اليوم نورٌ ما بين الجمعتين','noor-kahf');
+    }
+  }
+}
+setInterval(checkReminders,45000);
 
 /* ---------- Content map ---------- */
 const H=n=>({h:n});
@@ -229,9 +289,50 @@ const rowHtml=(icn,name,meta='',attr='')=>`<button class="row" ${attr}><span cla
 /* ---------- Home ---------- */
 function renderHome(){
   head('نور',null);
+  const now=new Date(), hr=now.getHours(), isFriday=now.getDay()===5;
+  const cfg=getRemCfg();
+  let banners='';
+  if(isFriday){
+    banners+=`<div class="rem-banner"><div><b>جمعة مباركة · سورة الكهف</b><small>من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين</small></div><button class="go-btn" id="goKahf">اقرأ الكهف</button></div>`;
+  }
+  if(hr>=4 && hr<12){
+    banners+=`<div class="rem-banner"><div><b>تذكير: أذكار الصباح</b><small>ابدأ يومك بحصن المسلم وأذكار الصباح</small></div><button class="go-btn" id="goSabah">الأذكار</button></div>`;
+  }else if(hr>=15 && hr<22){
+    banners+=`<div class="rem-banner"><div><b>تذكير: أذكار المساء</b><small>لا تنسَ أذكار المساء قبل حلول الليل</small></div><button class="go-btn" id="goMasa">الأذكار</button></div>`;
+  }
+
   app.innerHTML=`<div class="hero"><h2>نور</h2><p>ألا بذكر الله تطمئن القلوب</p></div>
+  ${banners}
   <div class="grid">${TILES.map(([k,l,i])=>`<button class="tile" data-k="${k}"><span class="bub">${ic(i)}</span><span>${l}</span></button>`).join('')}</div>
+  <div class="rem-box">
+    <div class="rem-head">
+      <div style="display:flex;align-items:center;gap:10px">${ic('bell')}<div><b>التذكير اليومي والجمعة</b><small style="display:block;color:var(--mute)">أذكار الصباح والمساء وسورة الكهف</small></div></div>
+      <button class="chip" id="remToggle" aria-pressed="${cfg.enabled}">${cfg.enabled?'مفعّل ✓':'تفعيل'}</button>
+    </div>
+    <div class="rem-times">
+      <label>أذكار الصباح<input type="time" id="tMorn" value="${cfg.morning}"></label>
+      <label>أذكار المساء<input type="time" id="tEven" value="${cfg.evening}"></label>
+      <div class="rem-note">✦ تذكير سورة الكهف تلقائي كل يوم جمعة</div>
+    </div>
+  </div>
   <button class="off" id="dl">${ic('down')}<div><b>تحميل كل المحتوى</b><small id="pg">للاستعمال بدون إنترنت</small></div></button>`;
+
+  if($('#goKahf')) $('#goKahf').onclick=async()=>{
+    try{const list=await getSurahs(); openSurah(18,list);}catch{nav('quran');}
+  };
+  if($('#goSabah')) $('#goSabah').onclick=()=>reader(SECTIONS.adhkar.items[1],()=>nav('home'));
+  if($('#goMasa')) $('#goMasa').onclick=()=>reader(SECTIONS.adhkar.items[1],()=>nav('home'));
+
+  $('#remToggle').onclick=async()=>{
+    const c=getRemCfg();
+    if(!c.enabled && 'Notification' in window && Notification.permission!=='granted'){
+      await Notification.requestPermission();
+    }
+    c.enabled=!c.enabled; store.set('rem',c); checkReminders(); renderHome();
+  };
+  $('#tMorn').onchange=e=>{const c=getRemCfg();c.morning=e.target.value;store.set('rem',c);};
+  $('#tEven').onchange=e=>{const c=getRemCfg();c.evening=e.target.value;store.set('rem',c);};
+
   document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
     if(['quran','adhkar','tasbih'].includes(k)) nav(k); else menu(k);
@@ -323,7 +424,7 @@ async function reader(def,back){
   draw();
 }
 
-/* ---------- القرآن ---------- */
+/* ---------- القرآن + التفسير المختصر (عربي / فرنسي / إنجليزي) ---------- */
 async function renderQuran(){
   head('القرآن الكريم',()=>nav('home')); loading();
   let list; try{list=await getSurahs();}catch{return fail(renderQuran);}
@@ -339,15 +440,52 @@ async function renderQuran(){
 async function openSurah(n,list){
   const s=list.find(x=>x.n===n); head(s.name,renderQuran); loading();
   let ays; try{ays=await getAyahs(n);}catch{return fail(()=>openSurah(n,list));}
+  let selAyah=null, tafLang=store.get('taf_lang')||'ar';
+
   const body=ays.map((t,i)=>{
     if(i===0&&n!==1&&n!==9&&t.startsWith(BSM)) t=t.split(' ').slice(4).join(' ');
-    return `${esc(t)}<span class="no">﴿${nd(i+1)}﴾</span>`;
+    return `<span class="ay-span" data-ai="${i}">${esc(t)}<span class="no">﴿${nd(i+1)}﴾</span></span>`;
   }).join(' ');
+
   app.innerHTML=`<div class="bar"><span class="prog grow">${nd(s.c)} آية · ${s.t==='Meccan'?'مكية':'مدنية'}</span>
   <button class="icon" id="fm" aria-label="تصغير الخط">أ−</button><button class="icon" id="fp" aria-label="تكبير الخط">أ+</button></div>
+  <div class="taf-hint">اضغط على أي آية لعرض تفسيرها المختصر (عربي / Français / English)</div>
+  <div id="tafBox"></div>
   ${n!==1&&n!==9?'<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}
   <div class="ayah">${body}</div>`;
+
   $('#fm').onclick=()=>fsStep(-2); $('#fp').onclick=()=>fsStep(2);
+
+  async function showTafsir(idx){
+    selAyah=idx;
+    document.querySelectorAll('.ay-span').forEach(el=>el.classList.toggle('active',+el.dataset.ai===idx));
+    const box=$('#tafBox');
+    box.innerHTML=`<div class="taf-card"><div class="taf-top"><b>تفسير الآية ﴿${nd(idx+1)}﴾</b><button class="icon" id="closeTaf" style="min-width:34px;height:34px">✕</button></div><div class="status" style="padding:10px">جاري تحميل التفسير…</div></div>`;
+    $('#closeTaf').onclick=()=>{selAyah=null;box.innerHTML='';document.querySelectorAll('.ay-span').forEach(el=>el.classList.remove('active'));};
+    try{
+      const tList=await getTafsir(n,tafLang);
+      if(selAyah!==idx) return;
+      const ed=TAF_EDITIONS[tafLang];
+      box.innerHTML=`<div class="taf-card">
+        <div class="taf-top">
+          <b>الآية ﴿${nd(idx+1)}﴾</b>
+          <div class="taf-tabs">
+            ${Object.entries(TAF_EDITIONS).map(([k,v])=>`<button data-l="${k}" aria-pressed="${tafLang===k}">${v.label}</button>`).join('')}
+          </div>
+          <button class="icon" id="closeTaf" style="min-width:34px;height:34px" aria-label="إغلاق">✕</button>
+        </div>
+        <p class="taf-body ${ed.dir}">${esc(tList[idx]||'')}</p>
+      </div>`;
+      $('#closeTaf').onclick=()=>{selAyah=null;box.innerHTML='';document.querySelectorAll('.ay-span').forEach(el=>el.classList.remove('active'));};
+      box.querySelectorAll('.taf-tabs button').forEach(b=>b.onclick=()=>{
+        tafLang=b.dataset.l; store.set('taf_lang',tafLang); showTafsir(idx);
+      });
+    }catch{
+      box.innerHTML=`<div class="taf-card"><div class="status" style="padding:10px">تعذّر تحميل التفسير. تأكد من الإنترنت.</div></div>`;
+    }
+  }
+
+  document.querySelectorAll('.ay-span').forEach(el=>el.onclick=()=>showTafsir(+el.dataset.ai));
 }
 
 /* ---------- السبحة ---------- */
@@ -388,6 +526,7 @@ function renderTasbih(){
 
 /* ---------- Service Worker ---------- */
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+checkReminders();
 nav('home');
 </script>
 </body>
