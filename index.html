@@ -96,11 +96,17 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 .taf-body{font-size:16px;line-height:1.8;margin:0;color:var(--ink)}
 .taf-body.ar{font-family:var(--ar);font-size:21px;direction:rtl;text-align:right}
 .taf-body.ltr{direction:ltr;text-align:left;font-family:var(--ui);font-size:15px}
+.act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.act button{padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:13px}
+.sbtn{width:100%;padding:10px;border-radius:12px;border:1px solid var(--accent);background:none;margin:4px 0 8px}
 .tas{text-align:center}
 .tgt{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:10px 0}
 .chip{padding:8px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
 .chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--cr)}
 .tgt input{width:110px;margin:0;border-radius:12px;text-align:center}
+.tsel{display:flex;gap:8px;overflow-x:auto;padding:6px 2px}
+.tsel .chip{white-space:nowrap;font-family:var(--ar);font-size:18px}
+.dtx{font-family:var(--ar);font-size:34px;color:var(--accent);margin:4px 0}
 .ring{position:relative;width:256px;height:256px;margin:18px auto}
 .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:10}
@@ -108,13 +114,16 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 .ring .pg{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .25s}
 .big{position:absolute;inset:20px;border-radius:50%;border:0;background:linear-gradient(160deg,var(--teal),var(--teal2));color:var(--cr);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;user-select:none;box-shadow:0 6px 0 rgba(0,0,0,.14)}
 .big:active{transform:scale(.97)}
-.big b{font-size:70px;line-height:1;font-weight:600}
+.big b{font-family:var(--ar);font-size:70px;line-height:1;font-weight:700}
 .big span{opacity:.85;margin-top:4px}
 .stats{display:flex;justify-content:center;gap:12px;margin:6px 0}
 .stats div{flex:1;max-width:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
-.stats b{display:block;font-size:24px}.stats small{color:var(--mute)}
+.stats b{display:block;font-family:var(--ar);font-size:24px}.stats small{color:var(--mute)}
 .badge{display:inline-block;background:var(--ok);color:var(--okink);border-radius:99px;padding:6px 16px;visibility:hidden}
 .badge.on{visibility:visible}
+.pt{display:flex;justify-content:space-between;padding:14px 18px;margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;font-family:var(--ar);font-size:22px}
+.pt.nx{background:var(--teal);color:var(--cr)}
+.cmp{width:260px;margin:20px auto}.cmp svg{width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -129,7 +138,7 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 <script>
 /* ---------- Config ---------- */
 const API='https://api.alquran.cloud/v1', DH='https://api.islamic.app/v1/dhikr', BSM='بِسْمِ';
-const APK_URL='https://github.com/SamiraWannassi/Nour-Almoslem-/releases';
+const APK_URL='https://github.com/SamiraWannassi/Nour-Almoslem-/releases/latest/download/Nour.apk';
 const TAF_EDITIONS={
   ar:{id:'ar.muyassar',label:'عربي (الميسر)',dir:'ar'},
   fr:{id:'fr.hamidullah',label:'Français',dir:'ltr'},
@@ -158,7 +167,8 @@ const IC={
  reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
  down:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
  check:'<path d="M5 12l5 5 9-10"/>',
- bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'
+ bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+ fire:'<path d="M12 2c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/>'
 };
 document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+Object.entries(IC).map(([k,v])=>`<symbol id="i-${k}" viewBox="0 0 24 24">${v}</symbol>`).join('')+'</svg>');
 const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -178,6 +188,8 @@ const app=$('#app');
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const nd=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const plain=s=>String(s).replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').toLowerCase();
+const day=(d=new Date())=>d.toLocaleDateString('en-CA');
+const hm=(d=new Date())=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 const loading=()=>{app.innerHTML='<div class="status">جاري التحميل…</div>';};
 function fail(retry){
   app.innerHTML='<div class="status">ما تحمّلتش البيانات. اتأكد من الإنترنت (لازم مرة أولى) وعاود.<br><button id="rt">إعادة المحاولة</button></div>';
@@ -191,6 +203,11 @@ function head(t,backFn){
 const setFs=v=>app.style.setProperty('--fs',v+'px');
 setFs(store.get('fs')||26);
 const fsStep=d=>{const v=Math.min(46,Math.max(18,(store.get('fs')||26)+d));store.set('fs',v);setFs(v);};
+
+/* ---------- Streak (سلسلة الأيام) ---------- */
+const markDay=()=>{const s=store.get('streak')||[],d=day();if(!s.includes(d)){s.push(d);store.set('streak',s.slice(-400));}};
+const streak=()=>{const s=new Set(store.get('streak')||[]);let d=new Date(),c=0;if(!s.has(day(d)))d.setDate(d.getDate()-1);while(s.has(day(d))){c++;d.setDate(d.getDate()-1);}return c;};
+document.addEventListener('click',e=>{if(e.target.closest('.ct,.big'))markDay();},true);
 
 /* ---------- Data access ---------- */
 const getSurahs=()=>load('surahs',API+'/surah',j=>j.data.map(s=>({n:s.number,name:s.name,c:s.numberOfAyahs,t:s.revelationType})));
@@ -209,7 +226,25 @@ const loadCh=n=>load('dh'+n,`${DH}/${n}`,j=>j.data.duas.map(d=>{
   return t?{text:t,count:d.repeatCount||guessCount(t)}:null;
 }).filter(Boolean));
 
-/* ---------- Reminders (Adhkar Sabeh/Masa + Friday Kahf) ---------- */
+/* ---------- Location + Prayer times ---------- */
+const TUN=[36.8065,10.1815];
+const getLoc=async()=>{
+  let l=store.get('loc'); if(l) return l;
+  l=await new Promise(r=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>r([p.coords.latitude,p.coords.longitude]),()=>r(TUN),{timeout:7000}):r(TUN));
+  store.set('loc',l); return l;
+};
+const PN=[['Fajr','الفجر'],['Sunrise','الشروق'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+async function getPT(){
+  const c=store.get('pt'); if(c&&c.d===day()) return c.t;
+  const [la,lo]=await getLoc(), n=new Date();
+  const r=await fetch(`https://api.aladhan.com/v1/timings/${n.getDate()}-${n.getMonth()+1}-${n.getFullYear()}?latitude=${la}&longitude=${lo}&method=18`);
+  if(!r.ok) throw new Error(r.status);
+  const j=await r.json(), t={};
+  PN.forEach(([k])=>t[k]=j.data.timings[k].slice(0,5));
+  store.set('pt',{d:day(),t}); return t;
+}
+
+/* ---------- Reminders (Adhkar Sabeh/Masa + Friday Kahf + Adhan) ---------- */
 function getRemCfg(){
   return Object.assign({enabled:false,morning:'06:30',evening:'17:30',kahf:true},store.get('rem')||{});
 }
@@ -238,8 +273,16 @@ function checkReminders(){
       notifyUser('جمعة مباركة - سورة الكهف','لا تنسَ قراءة سورة الكهف اليوم نورٌ ما بين الجمعتين','noor-kahf');
     }
   }
+  if(store.get('pn')){
+    const c=store.get('pt');
+    if(!c||c.d!==day()){getPT().catch(()=>{});}
+    else{
+      const ps=store.get('pn_sent')||{};
+      PN.forEach(([k,a])=>{if(k!=='Sunrise'&&c.t[k]===hhmm&&ps[k]!==day()){ps[k]=day();store.set('pn_sent',ps);notifyUser('حان وقت صلاة '+a,'نور','noor-'+k);}});
+    }
+  }
 }
-setInterval(checkReminders,45000);
+setInterval(checkReminders,20000);
 
 /* ---------- Content map ---------- */
 const H=n=>({h:n});
@@ -275,7 +318,7 @@ const SECTIONS={
   {id:'rs',name:'آيات الصيام',ic:'book',parts:[R(2,183,185)]},
   {id:'rq',name:'سورة القدر',ic:'moon',parts:[R(97,1,5)]}]}
 };
-const TILES=[['quran','قرآن كريم','book'],['duas','أدعية','heart'],['adhkar','أذكار','sun'],['tasbih','السبحة','beads'],['ruqyah','الرقية الشرعية','shield'],['ramadan','رمضانيات','ram']];
+const TILES=[['quran','قرآن كريم','book'],['duas','أدعية','heart'],['adhkar','أذكار','sun'],['tasbih','السبحة','beads'],['prayer','مواقيت الصلاة','dome'],['qibla','القبلة','kaaba'],['ruqyah','الرقية الشرعية','shield'],['ramadan','رمضانيات','ram']];
 
 /* ---------- Theme + nav ---------- */
 const root=document.documentElement;
@@ -299,8 +342,11 @@ const rowHtml=(icn,name,meta='',attr='')=>`<button class="row" ${attr}><span cla
 function renderHome(){
   head('نور',null);
   const now=new Date(), hr=now.getHours(), isFriday=now.getDay()===5;
-  const cfg=getRemCfg();
+  const cfg=getRemCfg(), last=store.get('last'), st=streak();
   let banners='';
+  if(last){
+    banners+=`<div class="rem-banner"><div><b>متابعة القراءة</b><small>${esc(last.name)} · الآية ${nd(last.i+1)}</small></div><button class="go-btn" id="goLast">تابع</button></div>`;
+  }
   if(isFriday){
     banners+=`<div class="rem-banner"><div><b>جمعة مباركة · سورة الكهف</b><small>من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين</small></div><button class="go-btn" id="goKahf">اقرأ الكهف</button></div>`;
   }
@@ -309,6 +355,7 @@ function renderHome(){
   }else if(hr>=15 && hr<22){
     banners+=`<div class="rem-banner"><div><b>تذكير: أذكار المساء</b><small>لا تنسَ أذكار المساء قبل حلول الليل</small></div><button class="go-btn" id="goMasa">الأذكار</button></div>`;
   }
+  banners+=`<div class="rem-banner"><div><b>${nd(st)} يوم متتالي</b><small>سلسلة الأذكار والسبحة، حافظ عليها</small></div>${ic('fire').replace('class="ic ','class="ic " style="width:30px;height:30px;color:var(--gold)" data-x="')}</div>`;
 
   app.innerHTML=`<div class="hero"><h2>نور</h2><p>ألا بذكر الله تطمئن القلوب</p></div>
   ${banners}
@@ -324,12 +371,15 @@ function renderHome(){
       <div class="rem-note">✦ تذكير سورة الكهف تلقائي كل يوم جمعة</div>
     </div>
   </div>
-  <a class="apk-card" href="${APK_URL}" target="_blank" rel="noopener noreferrer">
-    <div><b>تحميل التطبيق (APK)</b><small>فتح صفحة التحميل وتثبيته على أندرويد</small></div>
+  <a class="apk-card" href="${APK_URL}" download="Nour.apk">
+    <div><b>تحميل التطبيق (APK)</b><small>تحميل مباشر وتثبيته على أندرويد</small></div>
     <span class="apk-btn">${ic('down')} تحميل APK</span>
   </a>
   <button class="off" id="dl">${ic('down')}<div><b>تحميل كل المحتوى للقراءة بلا إنترنت</b><small id="pg">حفظ القرآن والأذكار في الجهاز</small></div></button>`;
 
+  if($('#goLast')) $('#goLast').onclick=async()=>{
+    try{const list=await getSurahs(); openSurah(last.n,list,last.i);}catch{nav('quran');}
+  };
   if($('#goKahf')) $('#goKahf').onclick=async()=>{
     try{const list=await getSurahs(); openSurah(18,list);}catch{nav('quran');}
   };
@@ -348,7 +398,10 @@ function renderHome(){
 
   document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{
     const k=b.dataset.k;
-    if(['quran','adhkar','tasbih'].includes(k)) nav(k); else menu(k);
+    if(['quran','adhkar','tasbih'].includes(k)) nav(k);
+    else if(k==='prayer') renderPrayer();
+    else if(k==='qibla') renderQibla();
+    else menu(k);
   });
   $('#dl').onclick=async()=>{
     const pg=$('#pg'); pg.textContent='جاري التحضير…';
@@ -437,76 +490,103 @@ async function reader(def,back){
   draw();
 }
 
-/* ---------- القرآن + التفسير المختصر (عربي / فرنسي / إنجليزي) ---------- */
+/* ---------- القرآن: بحث + تفسير/ترجمة + صوت + مشاركة + علامة ---------- */
 async function renderQuran(){
   head('القرآن الكريم',()=>nav('home')); loading();
   let list; try{list=await getSurahs();}catch{return fail(renderQuran);}
-  app.innerHTML='<input id="q" placeholder="ابحث عن سورة (اسم أو رقم)" aria-label="بحث"><div id="ls"></div>';
+  app.innerHTML='<input id="q" placeholder="ابحث عن سورة (اسم أو رقم)" aria-label="بحث"><button class="sbtn" id="sb">بحث في نص الآيات</button><div id="sr"></div><div id="ls"></div>';
   const draw=()=>{
     const q=$('#q').value.trim();
     $('#ls').innerHTML=list.filter(s=>!q||s.name.includes(q)||String(s.n)===q).map(s=>
       rowHtml(s.t==='Meccan'?'kaaba':'dome',s.name,`${nd(s.c)} آية`,`data-n="${s.n}"`)).join('');
     document.querySelectorAll('#ls .row').forEach(r=>r.onclick=()=>openSurah(+r.dataset.n,list));
   };
-  $('#q').oninput=draw; draw();
+  const search=async()=>{
+    const w=$('#q').value.trim(); if(w.length<3) return;
+    $('#sr').innerHTML='<div class="status">جاري البحث…</div>';
+    try{
+      const r=await fetch(`${API}/search/${encodeURIComponent(w)}/all/quran-simple`);
+      const j=await r.json(), m=(j.data&&j.data.matches||[]).slice(0,40);
+      $('#sr').innerHTML=m.length?m.map((x,i)=>rowHtml('book',x.text.slice(0,90),`${x.surah.name} ${nd(x.numberInSurah)}`,`data-i="${i}"`)).join(''):'<div class="status">ما لقيناش نتيجة.</div>';
+      document.querySelectorAll('#sr .row').forEach(rw=>rw.onclick=()=>{const x=m[+rw.dataset.i];openSurah(x.surah.number,list,x.numberInSurah-1);});
+    }catch{$('#sr').innerHTML='<div class="status">تعذّر البحث. تأكد من الإنترنت.</div>';}
+  };
+  $('#q').oninput=draw; $('#sb').onclick=search;
+  $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
+  draw();
 }
-async function openSurah(n,list){
-  const s=list.find(x=>x.n===n); head(s.name,renderQuran); loading();
-  let ays; try{ays=await getAyahs(n);}catch{return fail(()=>openSurah(n,list));}
-  let selAyah=null, tafLang=store.get('taf_lang')||'ar';
-
-  const body=ays.map((t,i)=>{
-    if(i===0&&n!==1&&n!==9&&t.startsWith(BSM)) t=t.split(' ').slice(4).join(' ');
-    return `<span class="ay-span" data-ai="${i}">${esc(t)}<span class="no">﴿${nd(i+1)}﴾</span></span>`;
-  }).join(' ');
+const au=new Audio();
+async function shareImg(text,ref){
+  try{await document.fonts.load('40px Amiri');}catch{}
+  const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');
+  x.fillStyle='#55775f';x.fillRect(0,0,1080,1080);x.strokeStyle='#f1d58a';x.lineWidth=6;x.strokeRect(40,40,1000,1000);
+  x.direction='rtl';x.textAlign='center';x.fillStyle='#fbf8ee';x.font='46px Amiri,serif';
+  const L=[];let cur='';
+  text.split(' ').forEach(w=>{const t=cur?cur+' '+w:w;if(x.measureText(t).width>880){L.push(cur);cur=w;}else cur=t;});
+  L.push(cur);
+  const lh=84,y0=540-(L.length-1)*lh/2;
+  L.forEach((l,i)=>x.fillText(l,540,y0+i*lh));
+  x.fillStyle='#f1d58a';x.font='34px Amiri,serif';x.fillText(ref+'  ·  نور',540,980);
+  const b=await new Promise(r=>c.toBlob(r,'image/png')), f=new File([b],'ayah.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return;}catch{}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ayah.png';a.click();
+}
+async function openSurah(n,list,go){
+  const s=list.find(x=>x.n===n); head(s.name,renderQuran); loading(); au.pause();
+  let ays; try{ays=await getAyahs(n);}catch{return fail(()=>openSurah(n,list,go));}
+  let sel=null, lang=store.get('taf_lang')||'ar';
+  const off=list.filter(x=>x.n<n).reduce((a,x)=>a+x.c,0);
+  const tx=ays.map((t,i)=>i===0&&n!==1&&n!==9&&t.startsWith(BSM)?t.split(' ').slice(4).join(' '):t);
 
   app.innerHTML=`<div class="bar"><span class="prog grow">${nd(s.c)} آية · ${s.t==='Meccan'?'مكية':'مدنية'}</span>
   <button class="icon" id="fm" aria-label="تصغير الخط">أ−</button><button class="icon" id="fp" aria-label="تكبير الخط">أ+</button></div>
-  <div class="taf-hint">اضغط على أي آية لعرض تفسيرها المختصر (عربي / Français / English)</div>
+  <div class="taf-hint">اضغط على أي آية: تفسير، ترجمة (Français / English)، استماع، مشاركة</div>
   <div id="tafBox"></div>
   ${n!==1&&n!==9?'<div class="bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}
-  <div class="ayah">${body}</div>`;
-
+  <div class="ayah">${tx.map((t,i)=>`<span class="ay-span" data-ai="${i}">${esc(t)}<span class="no">﴿${nd(i+1)}﴾</span></span>`).join(' ')}</div>`;
   $('#fm').onclick=()=>fsStep(-2); $('#fp').onclick=()=>fsStep(2);
 
-  async function showTafsir(idx){
-    selAyah=idx;
-    document.querySelectorAll('.ay-span').forEach(el=>el.classList.toggle('active',+el.dataset.ai===idx));
+  const close=()=>{sel=null;au.pause();$('#tafBox').innerHTML='';document.querySelectorAll('.ay-span').forEach(e=>e.classList.remove('active'));};
+  const play=i=>{
+    au.src=`https://cdn.islamic.network/quran/audio/128/ar.alafasy/${off+i+1}.mp3`;
+    au.onended=()=>{if(i+1<tx.length) show(i+1,true);};
+    au.play().catch(()=>{});
+  };
+  async function show(i,auto){
+    sel=i; store.set('last',{n,i,name:s.name});
+    document.querySelectorAll('.ay-span').forEach(e=>e.classList.toggle('active',+e.dataset.ai===i));
+    const el=$(`.ay-span[data-ai="${i}"]`);
+    if(auto||go!=null) el.scrollIntoView({block:'center',behavior:'smooth'});
     const box=$('#tafBox');
-    box.innerHTML=`<div class="taf-card"><div class="taf-top"><b>تفسير الآية ﴿${nd(idx+1)}﴾</b><button class="icon" id="closeTaf" style="min-width:34px;height:34px">✕</button></div><div class="status" style="padding:10px">جاري تحميل التفسير…</div></div>`;
-    $('#closeTaf').onclick=()=>{selAyah=null;box.innerHTML='';document.querySelectorAll('.ay-span').forEach(el=>el.classList.remove('active'));};
+    const draw=b=>{
+      box.innerHTML=`<div class="taf-card"><div class="taf-top"><b>الآية ﴿${nd(i+1)}﴾</b>
+        <div class="taf-tabs">${Object.entries(TAF_EDITIONS).map(([k,v])=>`<button data-l="${k}" aria-pressed="${lang===k}">${v.label}</button>`).join('')}</div>
+        <button class="icon" id="cx" style="min-width:34px;height:34px" aria-label="إغلاق">✕</button></div>${b}
+        <div class="act"><button id="pl">▶ استماع</button><button id="sh">مشاركة كصورة</button></div></div>`;
+      $('#cx').onclick=close; $('#pl').onclick=()=>play(i);
+      $('#sh').onclick=()=>shareImg(tx[i],`${s.name} ﴿${nd(i+1)}﴾`);
+      box.querySelectorAll('.taf-tabs button').forEach(bt=>bt.onclick=()=>{lang=bt.dataset.l;store.set('taf_lang',lang);show(i);});
+    };
+    draw('<div class="status" style="padding:10px">جاري تحميل التفسير…</div>');
+    if(auto) play(i);
     try{
-      const tList=await getTafsir(n,tafLang);
-      if(selAyah!==idx) return;
-      const ed=TAF_EDITIONS[tafLang];
-      box.innerHTML=`<div class="taf-card">
-        <div class="taf-top">
-          <b>الآية ﴿${nd(idx+1)}﴾</b>
-          <div class="taf-tabs">
-            ${Object.entries(TAF_EDITIONS).map(([k,v])=>`<button data-l="${k}" aria-pressed="${tafLang===k}">${v.label}</button>`).join('')}
-          </div>
-          <button class="icon" id="closeTaf" style="min-width:34px;height:34px" aria-label="إغلاق">✕</button>
-        </div>
-        <p class="taf-body ${ed.dir}">${esc(tList[idx]||'')}</p>
-      </div>`;
-      $('#closeTaf').onclick=()=>{selAyah=null;box.innerHTML='';document.querySelectorAll('.ay-span').forEach(el=>el.classList.remove('active'));};
-      box.querySelectorAll('.taf-tabs button').forEach(b=>b.onclick=()=>{
-        tafLang=b.dataset.l; store.set('taf_lang',tafLang); showTafsir(idx);
-      });
-    }catch{
-      box.innerHTML=`<div class="taf-card"><div class="status" style="padding:10px">تعذّر تحميل التفسير. تأكد من الإنترنت.</div></div>`;
-    }
+      const t=await getTafsir(n,lang); if(sel!==i) return;
+      draw(`<p class="taf-body ${TAF_EDITIONS[lang].dir}">${esc(t[i]||'')}</p>`);
+    }catch{draw('<div class="status" style="padding:10px">تعذّر تحميل التفسير. تأكد من الإنترنت.</div>');}
   }
-
-  document.querySelectorAll('.ay-span').forEach(el=>el.onclick=()=>showTafsir(+el.dataset.ai));
+  document.querySelectorAll('.ay-span').forEach(e=>e.onclick=()=>show(+e.dataset.ai));
+  if(go!=null) show(go);
 }
 
-/* ---------- السبحة ---------- */
+/* ---------- السبحة (أنواع الأذكار) ---------- */
+const DK=[['sub','سبحان الله'],['ham','الحمد لله'],['akb','الله أكبر'],['lil','لا إله إلا الله'],['ist','أستغفر الله'],['sal','اللهم صل على محمد'],['haw','لا حول ولا قوة إلا بالله']];
 function renderTasbih(){
   head('السبحة',()=>nav('home'));
-  const st=Object.assign({target:33,cycle:0,cycles:0,total:0},store.get('tasbih')||{});
+  const st=Object.assign({target:33,cur:'sub',by:{}},store.get('tasbih2')||{});
+  const g=()=>st.by[st.cur]||(st.by[st.cur]={cycle:0,cycles:0,total:0});
   const C=2*Math.PI*108;
-  app.innerHTML=`<div class="tas">
+  app.innerHTML=`<div class="tas"><div class="tsel">${DK.map(([k,t])=>`<button class="chip" data-d="${k}" aria-pressed="${st.cur===k}">${t}</button>`).join('')}</div>
+  <div class="dtx" id="dt"></div>
   <div class="tgt">${[33,100,1000].map(n=>`<button class="chip" data-t="${n}" aria-pressed="${st.target===n}">${nd(n)}</button>`).join('')}
   <input id="cu" type="number" min="1" placeholder="عدد آخر" aria-label="هدف مخصص"></div>
   <div class="ring"><svg viewBox="0 0 256 256"><circle class="tr" cx="128" cy="128" r="108"/><circle class="pg" id="pg" cx="128" cy="128" r="108" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
@@ -514,27 +594,57 @@ function renderTasbih(){
   <div class="badge" id="bd" role="status">أتممت الدورة ✓</div>
   <div class="stats"><div><b id="cy"></b><small>دورات</small></div><div><b id="tt"></b><small>الإجمالي</small></div></div>
   <div class="tgt"><button class="icon" id="r1" style="padding:0 16px">دورة جديدة</button><button class="icon" id="r2" style="padding:0 16px">تصفير الكل</button></div></div>`;
-  const save=()=>store.set('tasbih',st);
-  const upd=()=>{
-    $('#c').textContent=nd(st.cycle); $('#of').textContent='من '+nd(st.target);
-    $('#cy').textContent=nd(st.cycles); $('#tt').textContent=nd(st.total);
-    $('#pg').style.strokeDashoffset=C*(1-Math.min(1,st.cycle/st.target));
+  const save=()=>store.set('tasbih2',st);
+  const upd=()=>{const s=g();
+    $('#dt').textContent=(DK.find(d=>d[0]===st.cur)||[])[1];
+    $('#c').textContent=nd(s.cycle); $('#of').textContent='من '+nd(st.target);
+    $('#cy').textContent=nd(s.cycles); $('#tt').textContent=nd(s.total);
+    $('#pg').style.strokeDashoffset=C*(1-Math.min(1,s.cycle/st.target));
   };
-  $('#go').onclick=()=>{
-    st.cycle++; st.total++;
-    if(st.cycle>=st.target){
-      st.cycles++; st.cycle=0;
+  $('#go').onclick=()=>{const s=g();
+    s.cycle++; s.total++;
+    if(s.cycle>=st.target){
+      s.cycles++; s.cycle=0;
       if(navigator.vibrate) navigator.vibrate([120,60,120]);
       const b=$('#bd'); b.classList.add('on'); setTimeout(()=>b.classList.remove('on'),2200);
     }else if(navigator.vibrate) navigator.vibrate(15);
     save(); upd();
   };
-  const setT=n=>{if(n>0){st.target=n;st.cycle=0;save();renderTasbih();}};
-  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>setT(+b.dataset.t));
+  const setT=n=>{if(n>0){st.target=n;Object.values(st.by).forEach(s=>s.cycle=0);save();renderTasbih();}};
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setT(+b.dataset.t));
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{st.cur=b.dataset.d;save();renderTasbih();});
   $('#cu').onchange=e=>setT(parseInt(e.target.value));
-  $('#r1').onclick=()=>{st.cycle=0;save();upd();};
-  $('#r2').onclick=()=>{st.cycle=st.cycles=st.total=0;save();upd();};
+  $('#r1').onclick=()=>{g().cycle=0;save();upd();};
+  $('#r2').onclick=()=>{st.by[st.cur]={cycle:0,cycles:0,total:0};save();upd();};
   upd();
+}
+
+/* ---------- مواقيت الصلاة ---------- */
+async function renderPrayer(){
+  head('مواقيت الصلاة',()=>nav('home')); loading();
+  let t; try{t=await getPT();}catch{return fail(renderPrayer);}
+  const now=hm(), nx=(PN.find(([k])=>t[k]>now)||PN[0])[0], on=!!store.get('pn');
+  app.innerHTML=PN.map(([k,a])=>`<div class="pt ${k===nx?'nx':''}"><span>${a}</span><span>${nd(t[k])}</span></div>`).join('')+
+  `<div class="rem-box"><div class="rem-head"><div><b>تنبيه الأذان</b><small>إشعار عند كل صلاة والتطبيق مفتوح أو في الخلفية</small></div><button class="rem-pill" id="pn" aria-pressed="${on}">${on?'مفعّل ✓':'تفعيل'}</button></div></div>`;
+  $('#pn').onclick=async()=>{
+    if(!on&&'Notification' in window&&Notification.permission!=='granted') await Notification.requestPermission();
+    store.set('pn',!on); renderPrayer();
+  };
+}
+
+/* ---------- القبلة ---------- */
+async function renderQibla(){
+  head('القبلة',()=>nav('home')); loading();
+  const [la,lo]=await getLoc(), r=Math.PI/180, K=[21.4225,39.8262], dl=(K[1]-lo)*r;
+  const b=(Math.atan2(Math.sin(dl),Math.cos(la*r)*Math.tan(K[0]*r)-Math.sin(la*r)*Math.cos(dl))/r+360)%360;
+  app.innerHTML=`<div class="tas"><div class="cmp"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-width="6"/><text x="100" y="14" text-anchor="middle" font-size="12" fill="var(--mute)">N</text><g id="ar"><path d="M100 22L116 100 100 88 84 100z" fill="var(--gold)"/><circle cx="100" cy="100" r="6" fill="var(--teal)"/></g></svg></div>
+  <p>اتجاه القبلة ${nd(Math.round(b))}° من الشمال</p><button class="chip" id="cb">تفعيل البوصلة</button><p class="prog">وجّه الهاتف أفقياً بعيداً عن المعادن</p></div>`;
+  const rot=h=>$('#ar').setAttribute('transform',`rotate(${h==null?b:b-h} 100 100)`); rot(null);
+  const on=e=>{const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(h!=null)rot(h);};
+  $('#cb').onclick=async()=>{
+    try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted') return;}catch{return;}
+    addEventListener('deviceorientationabsolute',on,true); addEventListener('deviceorientation',on,true); $('#cb').hidden=true;
+  };
 }
 
 /* ---------- Service Worker ---------- */
