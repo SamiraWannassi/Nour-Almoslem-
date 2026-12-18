@@ -46,6 +46,7 @@ main{max-width:720px;margin:auto;padding:6px 16px 40px}
 .apk-card b{display:block;font-family:var(--ar);font-size:21px;color:var(--accent)}
 .apk-card small{color:var(--mute);font-size:13px}
 .apk-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
+.apk-btn:disabled{background:var(--ok);opacity:.95;cursor:default}
 .rem-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:12px 0;padding:14px 16px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(169,127,42,.14),var(--card));text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.06)}
 .rem-banner b{display:block;font-family:var(--ar);font-size:20px;color:var(--accent)}
 .rem-banner small{color:var(--mute);font-size:13px}
@@ -138,7 +139,6 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 <script>
 /* ---------- Config ---------- */
 const API='https://api.alquran.cloud/v1', DH='https://api.islamic.app/v1/dhikr', BSM='بِسْمِ';
-const APK_URL='https://github.com/SamiraWannassi/Nour-Almoslem-/releases/latest/download/Nour.apk';
 const TAF_EDITIONS={
   ar:{id:'ar.muyassar',label:'عربي (الميسر)',dir:'ar'},
   fr:{id:'fr.hamidullah',label:'Français',dir:'ltr'},
@@ -244,7 +244,7 @@ async function getPT(){
   store.set('pt',{d:day(),t}); return t;
 }
 
-/* ---------- Reminders (Adhkar Sabeh/Masa + Friday Kahf + Adhan) ---------- */
+/* ---------- Reminders ---------- */
 function getRemCfg(){
   return Object.assign({enabled:false,morning:'06:30',evening:'17:30',kahf:true},store.get('rem')||{});
 }
@@ -338,6 +338,41 @@ function nav(tab){
 }
 const rowHtml=(icn,name,meta='',attr='')=>`<button class="row" ${attr}><span class="rb">${ic(icn)}</span><span class="nm">${esc(name)}</span>${meta?`<span class="meta">${meta}</span>`:''}${ic('chl','ch')}</button>`;
 
+/* ---------- PWA Install ---------- */
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredInstallPrompt=e;
+  const h=$('#pwaHint');
+  if(h) h.textContent='جاهز للتثبيت بنقرة واحدة بدون أخطاء';
+});
+function bindPwaInstall(){
+  const btn=$('#pwaInstallBtn'), hint=$('#pwaHint');
+  if(!btn) return;
+  const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(isStandalone){
+    btn.textContent='مثبّت ✓';
+    btn.disabled=true;
+    if(hint) hint.textContent='التطبيق مثبّت بالفعل على جهازك';
+    return;
+  }
+  btn.onclick=async()=>{
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      const {outcome}=await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt=null;
+      if(outcome==='accepted'&&hint) hint.textContent='جاري تثبيت التطبيق…';
+      return;
+    }
+    if(hint){
+      hint.textContent=isIos
+        ?'في Safari: اضغط مشاركة (↑) ثم "إضافة إلى الشاشة الرئيسية"'
+        :'في Chrome: اضغط ⋮ ثم "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية"';
+    }
+  };
+}
+
 /* ---------- Home ---------- */
 function renderHome(){
   head('نور',null);
@@ -371,11 +406,13 @@ function renderHome(){
       <div class="rem-note">✦ تذكير سورة الكهف تلقائي كل يوم جمعة</div>
     </div>
   </div>
-  <a class="apk-card" href="${APK_URL}" download="Nour.apk">
-    <div><b>تحميل التطبيق (APK)</b><small>تحميل مباشر وتثبيته على أندرويد</small></div>
-    <span class="apk-btn">${ic('down')} تحميل APK</span>
-  </a>
+  <div class="apk-card" id="pwaCard">
+    <div><b>تثبيت التطبيق (نور)</b><small id="pwaHint">تثبيت مباشر بدون أخطاء على أندرويد وآيفون</small></div>
+    <button type="button" class="apk-btn" id="pwaInstallBtn">${ic('down')} تثبيت</button>
+  </div>
   <button class="off" id="dl">${ic('down')}<div><b>تحميل كل المحتوى للقراءة بلا إنترنت</b><small id="pg">حفظ القرآن والأذكار في الجهاز</small></div></button>`;
+
+  bindPwaInstall();
 
   if($('#goLast')) $('#goLast').onclick=async()=>{
     try{const list=await getSurahs(); openSurah(last.n,list,last.i);}catch{nav('quran');}
@@ -444,7 +481,7 @@ async function allCats(back){
   $('#s').oninput=draw; draw();
 }
 
-/* ---------- Reader (adhkar / du3a / ruqyah) ---------- */
+/* ---------- Reader ---------- */
 async function buildItems(parts){
   const [cats,surahs]=await Promise.all([getCats(),getSurahs()]);
   const items=[];
@@ -490,7 +527,7 @@ async function reader(def,back){
   draw();
 }
 
-/* ---------- القرآن: بحث + تفسير/ترجمة + صوت + مشاركة + علامة ---------- */
+/* ---------- القرآن ---------- */
 async function renderQuran(){
   head('القرآن الكريم',()=>nav('home')); loading();
   let list; try{list=await getSurahs();}catch{return fail(renderQuran);}
@@ -578,7 +615,7 @@ async function openSurah(n,list,go){
   if(go!=null) show(go);
 }
 
-/* ---------- السبحة (أنواع الأذكار) ---------- */
+/* ---------- السبحة ---------- */
 const DK=[['sub','سبحان الله'],['ham','الحمد لله'],['akb','الله أكبر'],['lil','لا إله إلا الله'],['ist','أستغفر الله'],['sal','اللهم صل على محمد'],['haw','لا حول ولا قوة إلا بالله']];
 function renderTasbih(){
   head('السبحة',()=>nav('home'));
@@ -654,3 +691,23 @@ nav('home');
 </script>
 </body>
 </html>
+```[cite: 10]
+
+### 3. Étapes de mise à jour sur GitHub
+
+<Steps>
+  <Step subtitle="1 min" title="Remplacer sw.js et index.html sur main">
+    Colle les deux nouveaux fichiers dans ton dépôt `Nour-Almoslem-` (branche `main`) et valide le commit.
+    *Verification:* Les deux fichiers affichent `noor-v4` et `#pwaInstallBtn` dans l'aperçu GitHub.
+  </Step>
+  <Step subtitle="1 min" title="Forcer l'activation du nouveau Service Worker">
+    Ouvre l'application dans Chrome, puis dans **DevTools > Application > Service Workers**, clique sur **Update** ou **Skip waiting** (ou ouvre un onglet privé).
+    *Verification:* Le cache actif passe de `noor-v3` à `noor-v4` sans erreur 404.
+  </Step>
+  <Step subtitle="1 min" title="Tester l'installation directe">
+    Clique sur **تثبيت** sur l'écran d'accueil de **نور** depuis Android Chrome ou Safari iOS.
+    *Verification:* L'invite d'installation s'ouvre (ou le message d'aide Safari s'affiche) et l'icône **نور** apparaît sur l'écran d'accueil.
+  </Step>
+</Steps>
+
+<FollowUp label="Want me to also check your manifest.json fields for PWA installability?" query="Yes, check my manifest.json fields so the install prompt appears reliably on Android and iOS."/>
