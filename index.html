@@ -691,23 +691,5 @@ nav('home');
 </script>
 </body>
 </html>
-```[cite: 10]
 
-### 3. Étapes de mise à jour sur GitHub
 
-<Steps>
-  <Step subtitle="1 min" title="Remplacer sw.js et index.html sur main">
-    Colle les deux nouveaux fichiers dans ton dépôt `Nour-Almoslem-` (branche `main`) et valide le commit.
-    *Verification:* Les deux fichiers affichent `noor-v4` et `#pwaInstallBtn` dans l'aperçu GitHub.
-  </Step>
-  <Step subtitle="1 min" title="Forcer l'activation du nouveau Service Worker">
-    Ouvre l'application dans Chrome, puis dans **DevTools > Application > Service Workers**, clique sur **Update** ou **Skip waiting** (ou ouvre un onglet privé).
-    *Verification:* Le cache actif passe de `noor-v3` à `noor-v4` sans erreur 404.
-  </Step>
-  <Step subtitle="1 min" title="Tester l'installation directe">
-    Clique sur **تثبيت** sur l'écran d'accueil de **نور** depuis Android Chrome ou Safari iOS.
-    *Verification:* L'invite d'installation s'ouvre (ou le message d'aide Safari s'affiche) et l'icône **نور** apparaît sur l'écran d'accueil.
-  </Step>
-</Steps>
-
-<FollowUp label="Want me to also check your manifest.json fields for PWA installability?" query="Yes, check my manifest.json fields so the install prompt appears reliably on Android and iOS."/>
