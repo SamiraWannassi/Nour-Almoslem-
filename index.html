@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="نور">
-<link rel="apple-touch-icon" href="icon-192.png">
 <title>نور</title>
 <link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,7 @@ main{max-width:720px;margin:auto;padding:6px 16px 40px}
 .rem-banner small{color:var(--mute);font-size:13px}
 .rem-banner .go-btn{padding:8px 14px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
 .rem-box{margin-top:14px;padding:14px 16px;border-radius:18px;border:1px solid var(--gold);background:linear-gradient(135deg,rgba(169,127,42,.12),var(--card));box-shadow:0 3px 0 rgba(0,0,0,.06)}
-.rem-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rem-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rem-head b{font-family:var(--ar);font-size:20px;color:var(--accent);display:block}
 .rem-head small{display:block;color:var(--mute);font-size:13px}
 .rem-pill{padding:7px 15px;border-radius:12px;border:0;background:var(--gold);color:#fff;font-weight:600;white-space:nowrap}
@@ -143,6 +143,7 @@ input{font:inherit;width:100%;padding:12px 16px;border-radius:99px;border:1px so
 <script>
 /* ---------- Config ---------- */
 const API='https://api.alquran.cloud/v1', DH='https://api.islamic.app/v1/dhikr', BSM='بِسْمِ';
+const ADHAN_URL='adhan.mp3';
 const TAF_EDITIONS={
   ar:{id:'ar.muyassar',label:'عربي (الميسر)',dir:'ar'},
   fr:{id:'fr.hamidullah',label:'Français',dir:'ltr'},
@@ -248,7 +249,20 @@ async function getPT(){
   store.set('pt',{d:day(),t}); return t;
 }
 
-/* ---------- Reminders ---------- */
+/* ---------- Audio + Reminders ---------- */
+const au=new Audio();
+const adhanAudio=new Audio();
+function playAdhan(prayerName){
+  adhanAudio.src=ADHAN_URL;
+  adhanAudio.currentTime=0;
+  adhanAudio.play().catch(()=>{
+    notifyUser('حان وقت صلاة '+prayerName,'اضغط لفتح نور وسماع الأذان','noor-adhan-'+prayerName);
+  });
+}
+function stopAdhan(){
+  adhanAudio.pause();
+  adhanAudio.currentTime=0;
+}
 function getRemCfg(){
   return Object.assign({enabled:false,morning:'06:30',evening:'17:30',kahf:true},store.get('rem')||{});
 }
@@ -282,7 +296,13 @@ function checkReminders(){
     if(!c||c.d!==day()){getPT().catch(()=>{});}
     else{
       const ps=store.get('pn_sent')||{};
-      PN.forEach(([k,a])=>{if(k!=='Sunrise'&&c.t[k]===hhmm&&ps[k]!==day()){ps[k]=day();store.set('pn_sent',ps);notifyUser('حان وقت صلاة '+a,'نور','noor-'+k);}});
+      PN.forEach(([k,a])=>{
+        if(k!=='Sunrise'&&c.t[k]===hhmm&&ps[k]!==day()){
+          ps[k]=day(); store.set('pn_sent',ps);
+          notifyUser('حان وقت صلاة '+a,'نور','noor-'+k);
+          playAdhan(a);
+        }
+      });
     }
   }
 }
@@ -556,7 +576,6 @@ async function renderQuran(){
   $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')search();});
   draw();
 }
-const au=new Audio();
 async function shareImg(text,ref){
   try{await document.fonts.load('40px Amiri');}catch{}
   const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');
@@ -666,11 +685,13 @@ async function renderPrayer(){
   let t; try{t=await getPT();}catch{return fail(renderPrayer);}
   const now=hm(), nx=(PN.find(([k])=>t[k]>now)||PN[0])[0], on=!!store.get('pn');
   app.innerHTML=PN.map(([k,a])=>`<div class="pt ${k===nx?'nx':''}"><span>${a}</span><span>${nd(t[k])}</span></div>`).join('')+
-  `<div class="rem-box"><div class="rem-head"><div><b>تنبيه الأذان</b><small>إشعار عند كل صلاة والتطبيق مفتوح أو في الخلفية</small></div><button class="rem-pill" id="pn" aria-pressed="${on}">${on?'مفعّل ✓':'تفعيل'}</button></div></div>`;
+  `<div class="rem-box"><div class="rem-head"><div><b>تنبيه الأذان</b><small>إشعار وصوت الأذان عند كل صلاة</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="rem-pill" id="pn" aria-pressed="${on}">${on?'مفعّل ✓':'تفعيل'}</button><button class="rem-pill" id="adhanTest">تجربة الأذان</button><button class="rem-pill" id="adhanStop">إيقاف</button></div></div></div>`;
   $('#pn').onclick=async()=>{
     if(!on&&'Notification' in window&&Notification.permission!=='granted') await Notification.requestPermission();
     store.set('pn',!on); renderPrayer();
   };
+  $('#adhanTest').onclick=()=>playAdhan('التجربة');
+  $('#adhanStop').onclick=stopAdhan;
 }
 
 /* ---------- القبلة ---------- */
