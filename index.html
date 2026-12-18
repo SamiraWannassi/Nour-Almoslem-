@@ -253,11 +253,19 @@ async function getPT(){
 const au=new Audio();
 const adhanAudio=new Audio();
 function playAdhan(prayerName){
-  adhanAudio.src=ADHAN_URL;
-  adhanAudio.currentTime=0;
-  adhanAudio.play().catch(()=>{
-    notifyUser('حان وقت صلاة '+prayerName,'اضغط لفتح نور وسماع الأذان','noor-adhan-'+prayerName);
-  });
+  const sources=[ADHAN_URL,'https://cdn.islamic.network/quran/audio/128/ar.alafasy/1.mp3'];
+  let idx=0;
+  const tryNext=()=>{
+    if(idx>=sources.length){
+      notifyUser('تعذّر تشغيل الأذان','تأكد من وجود ملف adhan.mp3 أو من الصوت','noor-adhan-err');
+      return;
+    }
+    adhanAudio.src=sources[idx++];
+    adhanAudio.currentTime=0;
+    adhanAudio.onerror=tryNext;
+    adhanAudio.play().catch(tryNext);
+  };
+  tryNext();
 }
 function stopAdhan(){
   adhanAudio.pause();
